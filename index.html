@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Torre infinita</title>
+<title>Tower Blast</title>
 <style>
 :root{
   --bg1:#fde7d9;--bg2:#b9c4ff;--fg:#1b1745;--muted:#4a4680;--card:rgba(255,255,255,.72);--accent:#ff5a5f;--panel:rgba(255,255,255,.96);--gold:#f5b301;
@@ -82,6 +82,17 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 #wrap.locked::after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 70px rgba(255,40,60,.7);pointer-events:none}
 #fade{position:fixed;inset:0;z-index:4;background:#fff;opacity:0;pointer-events:none}
 #fade.go{animation:fd .8s ease-out}
+:root:root[data-arena='zen']{--bg2:#e3f4ea;--bg1:#9fd0cc;--fg:#12403c;--muted:#3f6f6a;--card:rgba(255,255,255,.72);--panel:rgba(247,255,252,.97);--accent:#2f9e8f}
+#side #modeBtn{background:var(--accent);color:#fff;font-weight:900;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#msg h1:empty,#msg p:empty{display:none}
+#coach{position:absolute;left:12px;right:12px;bottom:24px;z-index:7;display:none;padding:14px 16px;border-radius:16px;background:var(--panel);border:1px solid rgba(255,255,255,.18);box-shadow:0 14px 40px rgba(0,0,0,.35);pointer-events:none}
+#coach.on{display:block}
+#coach p{margin:0 0 10px;line-height:1.4;font-size:15px}
+#coach button{width:100%;padding:11px;border-radius:12px;background:var(--accent);color:#fff;pointer-events:auto}
+#skipTut{position:absolute;top:12px;right:14px;z-index:9;display:none;padding:8px 14px;border-radius:999px;background:var(--card);backdrop-filter:blur(8px)}
+#skipTut.on{display:block}
+.hl{outline:3px solid var(--accent);outline-offset:4px;border-radius:12px;animation:hl 1s ease-in-out infinite alternate}
+@keyframes hl{to{outline-offset:9px}}
 #menuBtn{position:absolute;top:12px;left:12px;z-index:3;width:42px;height:42px;border-radius:14px;background:var(--card);backdrop-filter:blur(8px);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
 #menuBtn i{display:block;width:18px;height:2px;border-radius:2px;background:var(--fg)}
 #side{position:absolute;top:60px;left:12px;z-index:3;display:none;flex-direction:column;gap:4px;padding:6px;border-radius:16px;background:var(--panel);box-shadow:0 14px 40px rgba(0,0,0,.35);animation:sl .18s ease-out}
@@ -165,6 +176,8 @@ button:hover{filter:brightness(1.08)}
   <div id="evs"></div>
   <div id="lock"><b>⛔ ¡AVISO!</b><span>¡No toques o se derrumba! · <i id="lockN">0</i> s</span></div>
   <div id="fade"></div>
+  <div id="coach"><p id="coachT"></p><button id="coachBtn" type="button">Siguiente</button></div>
+  <button id="skipTut" type="button">Omitir</button>
   <div id="pots"></div>
   <div id="notes" class="ov" role="dialog"><div class="panel"><h2 id="nT"></h2><p id="nL" style="color:var(--muted);margin:0 0 4px"></p><div class="row"><button id="nDet" type="button">Ver detalles</button><button class="alt" id="nOk" type="button">Cerrar</button></div></div></div>
   <div id="rv" class="ov" role="dialog"><div class="panel"><span class="rv" id="rvI"></span><h2 id="rvT"></h2><p id="rvD" style="color:var(--muted);margin:0"></p><div class="row"><button id="rvOk" type="button">Genial</button></div></div></div>
@@ -175,7 +188,7 @@ button:hover{filter:brightness(1.08)}
   <div id="xp"><div id="lv">Nv 1</div><div id="xpbar"><i id="xpfill"></i></div></div>
   <div id="perk" class="hide" role="dialog" aria-label="Elige una mejora"><div class="panel"><h2 id="pt">¡Nivel 2!</h2><p>Elige una mejora para esta partida (o pulsa 1, 2 o 3)</p><div id="perkList"></div></div></div>
   <div id="coins"><i class="coin"></i><span id="coinN">0</span></div>
-  <button id="shopBtn" type="button">Tienda</button><button id="menuBtn" type="button" aria-label="Menú" aria-expanded="false"><i></i><i></i><i></i></button><nav id="side"><button id="galBtn" type="button">Mis torres</button><button id="notesBtn" type="button">Notas de actualización</button><button id="sndBtn" type="button">Sonido: sí</button></nav><button id="viewBtn" type="button">Ver torre completa</button>
+  <button id="shopBtn" type="button">Tienda</button><button id="menuBtn" type="button" aria-label="Menú" aria-expanded="false"><i></i><i></i><i></i></button><nav id="side"><button id="modeBtn" type="button"></button><button id="galBtn" type="button">Mis torres</button><button id="notesBtn" type="button">Notas de actualización</button><button id="tutBtn" type="button">Tutorial</button><button id="sndBtn" type="button">Sonido: sí</button></nav><button id="viewBtn" type="button">Ver torre completa</button>
   <div id="shop" class="hide" role="dialog" aria-label="Tienda">
     <div class="panel">
       <div class="ptop"><h2>Tienda</h2><div><i class="coin"></i><span id="shopCoins">0</span></div></div>
@@ -195,7 +208,7 @@ const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
 const W=400,H=26;
 let s=1,vh=700,dpr=1;
-let st='menu',blocks,cur,dir,camY,debris,fx,score,combo,best=0,lockUntil=0,recordBeaten=false,runCoins=0,shopOpen=false,run=newRun();
+let st='menu',blocks,cur,dir,camY,debris,fx,score,combo,best=0,lockUntil=0,recordBeaten=false,runCoins=0,shopOpen=false,mode='arena',tut=null,run=newRun();
 try{best=+localStorage.getItem('torre-record')||0}catch(e){}
 const UPS=[
  {id:'firm',name:'Pulso firme',desc:'Más margen para acertar de lleno',base:15,max:5},
@@ -263,7 +276,7 @@ function lockHit(){
 }
 function spawnEv(){
   const e=run.ev;
-  if(run.lv<10||EVD.filter(d=>e[d.id]>0).length>=maxEv(run.lv))return;
+  if(mode==='classic'||run.lv<10||EVD.filter(d=>e[d.id]>0).length>=maxEv(run.lv))return;
   const bad=Math.random()<.62;
   const pool=EVD.filter(d=>!(e[d.id]>0)&&(!d.good)===bad);
   const d=pool[Math.floor(Math.random()*pool.length)];if(!d)return;
@@ -294,18 +307,18 @@ const ARS=[
 ];
 function setArena(i,quiet){
   arenaI=i;const a=ARS[i];
-  document.documentElement.dataset.arena=a.id;
-  $('arena').innerHTML=`<b>${a.ic} ${a.n}</b> · monedas ×${a.m}<br>${a.d}`;
+  document.documentElement.dataset.arena=mode==='classic'?'zen':a.id;
+  $('arena').innerHTML=mode==='classic'?'<b>🌿 Modo clásico</b><br>Sin arenas ni eventos':`<b>${a.ic} ${a.n}</b> · monedas ×${a.m}<br>${a.d}`;
   initParts();
   if(!quiet){flash(a.ic+' '+a.n);tone(P[3],.3);const f=$('fade');f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}
 }
 function initParts(){
-  parts=[];if(ARS[arenaI].id==='meadow')return;
+  parts=[];if(ARS[arenaI].id==='meadow'&&mode!=='classic')return;
   for(let i=0;i<40;i++)parts.push({x:Math.random()*W,y:Math.random()*vh,r:1+Math.random()*2.5,p:Math.random()});
 }
 function drawParts(dt){
-  const k=ARS[arenaI].id;if(!parts.length)return;
-  ctx.fillStyle={ice:'#fff',desert:'#ffbe6e',fire:'#ff9a3c',space:'#fff',sea:'#bfefff',storm:'#cfe3ff',time:'#d8a8ff',chaos:'#ffd95a',honey:'#fff1b8',casino:'#ffd54a',mirage:'#ffffff',coaster:'#ffffff'}[k];
+  const k=mode==='classic'?'zen':ARS[arenaI].id;if(!parts.length)return;
+  ctx.fillStyle={ice:'#fff',desert:'#ffbe6e',fire:'#ff9a3c',space:'#fff',sea:'#bfefff',storm:'#cfe3ff',time:'#d8a8ff',chaos:'#ffd95a',honey:'#fff1b8',casino:'#ffd54a',mirage:'#ffffff',coaster:'#ffffff',zen:'#ffffff'}[k];
   const wind=Math.sign(Math.sin(tt*.45))||1;
   for(const q of parts){
     if(k==='ice'){q.y+=40*dt*(1+q.p);q.x+=Math.sin(q.y/30+q.p*6)*10*dt}
@@ -317,8 +330,9 @@ function drawParts(dt){
     else if(k==='honey'){q.y-=18*dt*(1+q.p);q.x+=Math.sin(q.y/15+q.p*6)*8*dt}
     else if(k==='casino'||k==='coaster'){q.y+=70*dt*(1+q.p);q.x+=Math.sin(q.y/18+q.p*6)*30*dt}
     else if(k==='mirage'){q.x+=Math.sin(tt+q.p*9)*20*dt;q.y+=Math.cos(tt+q.p*7)*12*dt}
+    else if(k==='zen'){q.y-=10*dt*(1+q.p);q.x+=Math.sin(tt*.3+q.p*9)*10*dt}
     if(q.y>vh)q.y=0;if(q.y<0)q.y=vh;if(q.x>W)q.x=0;if(q.x<0)q.x=W;
-    ctx.globalAlpha=(k==='space'||k==='time'||k==='chaos'||k==='mirage')?.3+.7*Math.abs(Math.sin(tt*2+q.p*20)):.8;
+    ctx.globalAlpha=(k==='space'||k==='time'||k==='chaos'||k==='mirage')?.3+.7*Math.abs(Math.sin(tt*2+q.p*20)):(k==='zen'?.35:.8);
     if(k==='storm')ctx.fillRect(q.x,q.y,1.5,10);else{ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,6.3);ctx.fill()}
   }
   ctx.globalAlpha=1;
@@ -353,7 +367,7 @@ function tick(dt){
   if(e.meteor>0||fire){run.rockT-=dt;if(run.rockT<=0){run.rockT=(fire?4:5)+Math.random()*3;const t=blocks[blocks.length-1];run.rocks.push({x:t.x+Math.random()*t.w,t:0})}}
   for(const r of run.rocks){r.t+=dt;if(r.t>=1.2&&!r.done){r.done=1;const t=blocks[blocks.length-1],sg=Math.random()<.5?-1:1;t.x=Math.max(-20,Math.min(W-t.w+20,t.x+sg*16));shk=.35;if(run.inZ)run.intf=true;tone(90,.25,'sawtooth')}}
   run.rocks=run.rocks.filter(r=>!r.done);
-  const ai=ARS.reduce((a,x,i)=>score>=x.at?i:a,0);
+  const ai=mode==='classic'?0:ARS.reduce((a,x,i)=>score>=x.at?i:a,0);
   if(ai!==arenaI)setArena(ai);
   evUI();
 }
@@ -386,6 +400,7 @@ function addXp(x){
   while(run.xp>=need(run.lv)){run.xp-=need(run.lv);run.lv++;run.pend++}
   drawXp();
   if(run.pend>0&&st==='play')openPerks();
+  tutDrop();
 }
 function rollPerks(){
   const lv=run.lv,L=sv.up.luck||0,w=[Math.max(20,55-2*lv)-2*L,27,13+lv+.8*L,5+lv/2+.5*L],tot=w.reduce((a,b)=>a+b);
@@ -407,7 +422,7 @@ function pick(i){
   run.pend--;
   if(run.pend>0){openPerks();return}
   run.opts=null;$('perk').classList.add('hide');st='play';lockUntil=performance.now()+350;
-  flash(o.p.n+' · '+RAR[o.r].n);levelEvent(run.lv);
+  flash(o.p.n+' · '+RAR[o.r].n);levelEvent(run.lv);if(tut)tutNext();
 }
 function showCoins(){$('coinN').textContent=sv.coins;$('shopCoins').textContent=sv.coins}
 function earn(n,txt){
@@ -450,6 +465,7 @@ function spawn(){
   cur={w:top.w,x:dir>0?-30:W-top.w+30};run.passes=0;run.inZ=false;run.intf=false;
 }
 function speed(){
+  if(tut)return 130;
   if(run.ev.frenzy>0)return evSpd(Math.min(720,(150+Math.min(score*6,260))*1.8+100));
   let v=(150+Math.min(score*6,260)*(1-Math.min(.8,M('ramp'))))*(1-.05*sv.up.slow)*(1-Math.min(.6,M('slow')));
   const k=ARS[arenaI].id;
@@ -503,7 +519,7 @@ function gameOver(){
   st='over';lockUntil=performance.now()+450;run.ev={};evUI();if(!snapped)snap();snapped=0;$('viewBtn').classList.add('on');
   [220,175,130,98].forEach((f,i)=>setTimeout(()=>tone(f,.3,'sawtooth'),i*110));tone(110,.5,'sawtooth');
   const nuevo=score>best;
-  if(nuevo){best=score;try{localStorage.setItem('torre-record',best)}catch(e){}}
+  if(nuevo){best=score;try{localStorage.setItem(mode==='classic'?'torre-record-c':'torre-record',best)}catch(e){}}
   $('best').textContent='Récord '+best;
   $('mt').textContent=nuevo&&score>0?'¡Nuevo récord!':'Se derrumbó';
   $('mp').textContent='Altura: '+score+(nuevo?'':' · Récord: '+best)+(runCoins?' · Monedas: +'+runCoins:'');
@@ -515,7 +531,7 @@ function flash(t){
 }
 function press(e){
   if($('side').classList.contains('on')){if(!(e&&e.target&&e.target.closest&&e.target.closest('#side,#menuBtn')))closeSide();return}
-  if(shopOpen||st==='perk'||(e&&e.target&&e.target.closest&&e.target.closest('#shopBtn,#galBtn,#viewBtn,#pots,#menuBtn,#side')))return;
+  if(shopOpen||st==='perk'||st==='tut'||(e&&e.target&&e.target.closest&&e.target.closest('#shopBtn,#galBtn,#viewBtn,#pots,#menuBtn,#side,#skipTut,#coachBtn')))return;
   if(e&&e.type==='keydown'){if(e.code!=='Space'&&e.code!=='Enter')return;e.preventDefault()}
   if(performance.now()<lockUntil)return;
   if(st==='menu'){st='play';$('msg').classList.add('hide');$('shopBtn').classList.add('hide')}
@@ -624,8 +640,8 @@ $('shopBtn').addEventListener('click',()=>{shopOpen=true;$('shop').classList.rem
 $('shopClose').addEventListener('click',()=>{shopOpen=false;$('shop').classList.add('hide');if(st!=='play')reset()});
 $('perkList').addEventListener('click',e=>{const b=e.target.closest('.card');if(b)pick(+b.dataset.i)});
 document.addEventListener('keydown',e=>{if(st==='perk'&&e.key.length===1&&e.key>='1'&&e.key<='3')pick(+e.key-1)});
-const VER='1.0';
-const NOTES=[{v:'1.0',s:'Cofres, pociones y skins, mejoras nuevas en la tienda, torres guardadas, menú lateral y más. Toca Ver detalles.',t:['Notas de actualización: cada vez que haya novedades verás este aviso una sola vez.','Tienda: nueva mejora Trébol de la suerte (mejores rarezas al subir de nivel, con un efecto pequeño).','Tienda: cofres Común, Raro, Épico y Legendario con mejoras, pociones y skins. Cuanto mejor el cofre, más opciones de pociones y skins.','Pociones: se activan en partida con un toque, abajo a la izquierda.','Skins exclusivas con efectos animados.','Al derrumbarse: botón para ver la torre completa, guardarla y consultarla en Mis torres.','Menú lateral (tres rayas, arriba a la izquierda) con Mis torres, estas notas y el control de sonido.','El aviso de novedades ahora es un resumen breve con acceso a estos detalles.','Interfaz renovada y aún minimalista: tarjetas con relieve, chips y barra de XP con brillo.','La XP depende de la rapidez: si el bloque pasa más de una vez por la zona de colocación ganas menos XP, salvo que un evento o arena (cambio de dirección, saltos, turbulencia, meteoritos) te haya estorbado dentro de esa zona.','Colores y efectos están unidos en la pestaña Skins.','Las torres guardadas conservan el brillo y las chispas de tu skin.','Puedes ampliar y alejar las imágenes de las torres.','Música ambiental distinta en cada arena y más efectos de sonido.','Se desactivan el clic derecho y los atajos de inspección (solo es un freno, no una protección real).','Corregido: el botón de las tres rayas ya no inicia la partida y el menú se despliega sin superponerse.','Las torres guardadas se guardan como datos y se redibujan a la resolución necesaria: al ampliarlas no pierden calidad y siempre se ven completas al abrirlas.']}];
+const VER='1.1';
+const NOTES=[{v:'1.1',s:'Modo clásico, tutorial interactivo, torres separadas por modo y nuevo nombre: Tower Blast.',t:['Nuevo Modo clásico: sin arenas, eventos ni pociones, con fondo y música relajantes y récords propios.','Botón destacado en el menú para cambiar entre Modo clásico y Modo Arena.','Mis torres separa las torres guardadas por modo: Arena y Clásico.','Tutorial interactivo para jugadores nuevos, con pausas para explicar. Se puede omitir arriba a la derecha y repetir desde el menú.','Se quita el texto de bienvenida de la pantalla inicial: el tutorial lo explica todo.','El juego pasa a llamarse Tower Blast.']},{v:'1.0',s:'Cofres, pociones y skins, mejoras nuevas en la tienda, torres guardadas, menú lateral y más. Toca Ver detalles.',t:['Notas de actualización: cada vez que haya novedades verás este aviso una sola vez.','Tienda: nueva mejora Trébol de la suerte (mejores rarezas al subir de nivel, con un efecto pequeño).','Tienda: cofres Común, Raro, Épico y Legendario con mejoras, pociones y skins. Cuanto mejor el cofre, más opciones de pociones y skins.','Pociones: se activan en partida con un toque, abajo a la izquierda.','Skins exclusivas con efectos animados.','Al derrumbarse: botón para ver la torre completa, guardarla y consultarla en Mis torres.','Menú lateral (tres rayas, arriba a la izquierda) con Mis torres, estas notas y el control de sonido.','El aviso de novedades ahora es un resumen breve con acceso a estos detalles.','Interfaz renovada y aún minimalista: tarjetas con relieve, chips y barra de XP con brillo.','La XP depende de la rapidez: si el bloque pasa más de una vez por la zona de colocación ganas menos XP, salvo que un evento o arena (cambio de dirección, saltos, turbulencia, meteoritos) te haya estorbado dentro de esa zona.','Colores y efectos están unidos en la pestaña Skins.','Las torres guardadas conservan el brillo y las chispas de tu skin.','Puedes ampliar y alejar las imágenes de las torres.','Música ambiental distinta en cada arena y más efectos de sonido.','Se desactivan el clic derecho y los atajos de inspección (solo es un freno, no una protección real).','Corregido: el botón de las tres rayas ya no inicia la partida y el menú se despliega sin superponerse.','Las torres guardadas se guardan como datos y se redibujan a la resolución necesaria: al ampliarlas no pierden calidad y siempre se ven completas al abrirlas.']}];
 let tOv=null;const tn=()=>tOv==null?performance.now()/1000:tOv;
 const SK={
  flame:{n:'Llamas vivas',r:1,s:95,g:'#ff6a00',h:l=>12+Math.sin(tn()*3+l*.7)*16},
@@ -680,38 +696,40 @@ function renderSkins(){
 }
 let potH='';
 function potUI(){
-  const h=st==='play'?Object.keys(sv.pots).filter(k=>sv.pots[k]>0).map(k=>{const d=EVD.find(x=>x.id===k);return `<button class='pot' data-p='${k}' aria-label='${d.n}'>${d.ic}<i>${sv.pots[k]}</i></button>`}).join(''):'';
+  const h=st==='play'&&mode!=='classic'?Object.keys(sv.pots).filter(k=>sv.pots[k]>0).map(k=>{const d=EVD.find(x=>x.id===k);return `<button class='pot' data-p='${k}' aria-label='${d.n}'>${d.ic}<i>${sv.pots[k]}</i></button>`}).join(''):'';
   if(h!==potH){potH=h;$('pots').innerHTML=h;$('pots').style.display=h?'flex':'none'}
 }
 function usePot(id){
-  if(st!=='play'||!(sv.pots[id]>0))return;
+  if(st!=='play'||mode==='classic'||!(sv.pots[id]>0))return;
   const d=EVD.find(x=>x.id===id);
   sv.pots[id]--;save();run.ev[id]=d.dur;flash(d.ic+' ¡'+d.n+'!');tone(660,.3,'triangle');evUI();
 }
 $('pots').addEventListener('pointerdown',e=>{const b=e.target.closest('.pot');if(b)usePot(b.dataset.p)});
 let lastTower=null,snapped=0;
-function snap(){lastTower={b:blocks.map(b=>({x:b.x,w:b.w})),s:score,a:ARS[arenaI].n,sk:sv.skin,p:sv.pal,tt:tn()};snapped=1}
+function snap(){lastTower={b:blocks.map(b=>({x:b.x,w:b.w})),s:score,a:mode==='classic'?'Clásico':ARS[arenaI].n,sk:sv.skin,p:sv.pal,tt:tn(),m:mode};snapped=1}
 function drawTower(cv2,q){
   const c=cv2.getContext('2d'),n=q.b.length,sc=Math.min(.78,500/(n*H)),w=320,h=540,k=cv2.width/320;tOv=q.tt==null?null:q.tt;c.setTransform(k,0,0,k,0,0);
-  const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#1b1745');g.addColorStop(1,'#4b3fa8');c.fillStyle=g;c.fillRect(0,0,w,h);
+  const g=c.createLinearGradient(0,0,0,h);const cl=q.m==='classic';g.addColorStop(0,cl?'#bfe3d6':'#1b1745');g.addColorStop(1,cl?'#6fb3b8':'#4b3fa8');c.fillStyle=g;c.fillRect(0,0,w,h);
   const K=SK[q.sk],P2=PALS.find(p=>p.id===q.p)||PALS[0],ox=(w-W*sc)/2,by=h-24;
   q.b.forEach((b,i)=>{const hh=K?K.h(i):P2.h(i),S=K?K.s:P2.s,y=by-(i+1)*H*sc;
     if(K){c.shadowColor=K.g;c.shadowBlur=10*k}c.fillStyle='hsl('+hh+' '+S+'% 55%)';c.fillRect(ox+b.x*sc,y,b.w*sc,H*sc);
     c.fillStyle='hsl('+hh+' 85% 72%)';c.fillRect(ox+b.x*sc,y,b.w*sc,Math.max(1,4*sc))});
   c.shadowBlur=0;
   if(K){c.fillStyle=K.g;for(let i=0;i<40;i++){const r=Math.abs(Math.sin(i*91.7)),r2=Math.abs(Math.sin(i*37.3)),bi=Math.floor(r*n),b=q.b[bi];c.globalAlpha=.4+.6*r2;c.beginPath();c.arc(ox+(b.x+r2*b.w)*sc,by-(bi+1)*H*sc-r2*14,1.6+r2*1.8,0,6.3);c.fill()}c.globalAlpha=1}
-  c.fillStyle='#fff';c.font='bold 16px system-ui';c.textAlign='center';c.fillText(q.s+' pisos · '+q.a,w/2,20);tOv=null;c.setTransform(1,0,0,1,0,0);
+  c.fillStyle=q.m==='classic'?'#0f3d3a':'#fff';c.font='bold 16px system-ui';c.textAlign='center';c.fillText(q.s+' pisos · '+q.a,w/2,20);tOv=null;c.setTransform(1,0,0,1,0,0);
 }
 $('viewBtn').addEventListener('click',()=>{if(!lastTower)return;$('vT').textContent='Tu torre: '+lastTower.s+' pisos';drawTower($('vc'),lastTower);$('vSave').disabled=false;$('vSave').textContent='Guardar torre';OV('view',true)});
 $('vClose').addEventListener('click',()=>OV('view',false));
-$('vSave').addEventListener('click',()=>{try{const a=JSON.parse(localStorage.getItem('torre-torres')||'[]');a.unshift({b:lastTower.b.map(b=>({x:+b.x.toFixed(1),w:+b.w.toFixed(1)})),s:lastTower.s,a:lastTower.a,sk:lastTower.sk,p:lastTower.p,tt:lastTower.tt,t:new Date().toLocaleDateString('es-ES')});localStorage.setItem('torre-torres',JSON.stringify(a.slice(0,30)));$('vSave').textContent='¡Guardada!';$('vSave').disabled=true}catch(e){$('vSave').textContent='No se pudo guardar'}});
+$('vSave').addEventListener('click',()=>{try{const a=JSON.parse(localStorage.getItem('torre-torres')||'[]');a.unshift({b:lastTower.b.map(b=>({x:+b.x.toFixed(1),w:+b.w.toFixed(1)})),m:lastTower.m,s:lastTower.s,a:lastTower.a,sk:lastTower.sk,p:lastTower.p,tt:lastTower.tt,t:new Date().toLocaleDateString('es-ES')});localStorage.setItem('torre-torres',JSON.stringify(a.slice(0,30)));$('vSave').textContent='¡Guardada!';$('vSave').disabled=true}catch(e){$('vSave').textContent='No se pudo guardar'}});
 function renderGal(){
   const a=JSON.parse(localStorage.getItem('torre-torres')||'[]');
-  $('galList').innerHTML='';a.forEach(galItem);if(!a.length)$('galList').innerHTML=`<p style='grid-column:1/3;color:var(--muted)'>Aún no has guardado ninguna torre.</p>`;
+  renderGalSecs(a);void `<p style='grid-column:1/3;color:var(--muted)'>Aún no has guardado ninguna torre.</p>`;
 }
 $('galBtn').addEventListener('click',()=>{try{renderGal()}catch(e){$('galList').textContent=''}OV('gal',true)});
 $('gClose').addEventListener('click',()=>OV('gal',false));
 $('nOk').addEventListener('click',()=>{sv.seen=VER;save();OV('notes',false)});
+const first=(()=>{try{return !localStorage.getItem('torre-tienda')}catch(e){return false}})();
+if(first)sv.seen=VER;
 if(sv.seen!==VER){const n=NOTES[0];$('nT').textContent='Novedades · v'+n.v;$('nL').textContent=n.s;OV('notes',true)}
 const xpMul=()=>run.intf?1:Math.max(.35,1-.25*Math.max(0,(run.passes||1)-1));
 const closeSide=()=>{$('side').classList.remove('on');$('menuBtn').setAttribute('aria-expanded','false')};
@@ -743,8 +761,8 @@ $('zClose').addEventListener('click',()=>OV('zm',false));
 $('vZoom').addEventListener('click',()=>openZoom(lastTower));
 const sndTxt=()=>{$('sndBtn').textContent='Sonido: '+(sv.mute?'no':'sí')};
 $('sndBtn').addEventListener('click',()=>{sv.mute=!sv.mute;save();sndTxt()});sndTxt();
-const SC={meadow:[0,2,4,7,9],ice:[0,3,5,7,10],desert:[0,1,4,5,7,8],fire:[0,2,3,6,7],honey:[0,2,4,6,9],space:[0,2,7,9,14],sea:[0,3,7,10,12],casino:[0,4,7,9,12],storm:[0,3,6,7,10],mirage:[0,2,5,7,11],time:[0,1,5,6,10],coaster:[0,4,5,7,9],chaos:[0,2,3,7,8,11]};
-const AM={meadow:[196,.6],ice:[262,.85],desert:[147,.65],fire:[110,.4],honey:[175,.75],space:[131,1.1],sea:[165,.9],casino:[220,.32],storm:[98,.5],mirage:[247,.7],time:[185,.55],coaster:[262,.28],chaos:[220,.22]};
+const SC={meadow:[0,2,4,7,9],ice:[0,3,5,7,10],desert:[0,1,4,5,7,8],fire:[0,2,3,6,7],honey:[0,2,4,6,9],space:[0,2,7,9,14],sea:[0,3,7,10,12],casino:[0,4,7,9,12],storm:[0,3,6,7,10],mirage:[0,2,5,7,11],time:[0,1,5,6,10],coaster:[0,4,5,7,9],chaos:[0,2,3,7,8,11],zen:[0,2,4,7,9]};
+const AM={meadow:[196,.6],ice:[262,.85],desert:[147,.65],fire:[110,.4],honey:[175,.75],space:[131,1.1],sea:[165,.9],casino:[220,.32],storm:[98,.5],mirage:[247,.7],time:[185,.55],coaster:[262,.28],chaos:[220,.22],zen:[174.6,1.7]};
 let nextN=0,nIdx=0;
 function note(f,d,type,vol){
   const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
@@ -755,16 +773,81 @@ function note(f,d,type,vol){
 function music(){
   if(sv.mute||!ac||ac.state!=='running'||st==='over')return;
   const t=ac.currentTime;if(t<nextN)return;
-  const id=ARS[arenaI].id,A=AM[id]||AM.meadow,sc=SC[id]||SC.meadow;
+  const id=mode==='classic'?'zen':ARS[arenaI].id,A=AM[id]||AM.meadow,sc=SC[id]||SC.meadow;
   const f=A[0]*Math.pow(2,sc[Math.floor(Math.random()*sc.length)]/12)*(Math.random()<.3?2:1);
-  note(f,A[1]*2.5,id==='fire'||id==='storm'?'sawtooth':id==='ice'||id==='space'||id==='time'?'sine':'triangle',.035);
+  note(f,A[1]*2.5,id==='fire'||id==='storm'?'sawtooth':id==='ice'||id==='space'||id==='time'||id==='zen'?'sine':'triangle',.035);
   if(nIdx%6===0)note(A[0]/2,A[1]*8,'sine',.05);
   nIdx++;nextN=t+A[1];
 }
 document.addEventListener('pointerdown',()=>{try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}});
 document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('keydown',e=>{const m=e.ctrlKey||e.metaKey;if(e.key==='F12'||(m&&e.code==='KeyU')||(m&&e.shiftKey&&['KeyI','KeyJ','KeyC'].includes(e.code))||(e.metaKey&&e.altKey&&['KeyI','KeyJ','KeyC'].includes(e.code)))e.preventDefault()});
-resize();reset();requestAnimationFrame(frame);
+const TUT=[
+ {t:'¡Bienvenido a Tower Blast! Vamos a construir tu primera torre. Te guio paso a paso.',k:'btn'},
+ {t:'Este bloque va de lado a lado. Toca la pantalla para soltarlo sobre la torre.',k:'drop'},
+ {t:'Lo que sobresale se corta y la torre se estrecha. Cuanto más alineado, menos pierdes.',k:'btn'},
+ {t:'Ahora busca un PERFECTO: suéltalo casi exacto y no se corta nada. Hay un pequeño margen.',k:'drop',p:1},
+ {t:'Los perfectos seguidos forman un combo: a partir de tres, el bloque vuelve a crecer.',k:'btn'},
+ {t:'Cada bloque da XP (barra de la derecha). Si tardas varias pasadas en soltarlo, ganas menos.',k:'btn',h:'xp'},
+ {t:'Al llenar la barra subes de nivel y eliges 1 de 3 mejoras. Te regalo XP para que lo veas.',k:'xp',h:'xp',b:'Subir de nivel'},
+ {t:'Cada 5 pisos ganas monedas. Gastálas en la Tienda: mejoras, colores, skins y cofres.',k:'btn',h:'coins'},
+ {t:'En el Modo Arena el escenario cambia según subes y, desde el nivel 10, llegan eventos y pociones. En el Modo clásico juegas tranquilo, sin nada de eso. Se cambia en el menú.',k:'btn'},
+ {t:'¡Listo! Ya conoces lo básico. A por la torre más alta.',k:'btn',b:'Empezar'}
+];
+const modeTxt=()=>{$('modeBtn').textContent=mode==='classic'?'🏟️ Modo Arena':'🌿 Modo clásico'};
+function applyMode(m){
+  mode=m;sv.mode=m;save();
+  try{best=+localStorage.getItem(m==='classic'?'torre-record-c':'torre-record')||0}catch(e){best=0}
+  st='menu';reset();modeTxt();
+  $('mt').textContent='';$('mp').textContent='';$('mb').textContent='Toca para empezar';
+  $('msg').classList.remove('hide');$('shopBtn').classList.remove('hide');$('viewBtn').classList.remove('on');
+}
+$('modeBtn').addEventListener('click',()=>{if(st==='play'||st==='tut'||st==='perk')return;applyMode(mode==='classic'?'arena':'classic')});
+function tutShow(){
+  document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));
+  if(tut.i>=TUT.length){endTut();return}
+  const s=TUT[tut.i],btn=s.k!=='drop';
+  $('coachT').textContent=s.t;$('coachBtn').style.display=btn?'block':'none';$('coachBtn').textContent=s.b||'Siguiente';
+  if(s.h)$(s.h).classList.add('hl');
+  $('coach').classList.add('on');st=btn?'tut':'play';
+}
+function tutNext(){tut.i++;tut.n=0;tutShow()}
+function tutDrop(){
+  if(!tut)return;const s=TUT[tut.i];if(s.k!=='drop')return;
+  tut.n++;
+  if(!s.p||combo>0||tut.n>=3)tutNext();else flash('¡Casi! Otra vez');
+}
+function startTut(){
+  tut={i:0,n:0};mode='classic';best=0;reset();run.m.lives=99;
+  $('msg').classList.add('hide');$('shopBtn').classList.add('hide');$('viewBtn').classList.remove('on');$('skipTut').classList.add('on');
+  tutShow();
+}
+function endTut(){
+  tut=null;sv.tutDone=true;save();
+  $('coach').classList.remove('on');$('skipTut').classList.remove('on');
+  document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));
+  applyMode(sv.mode==='classic'?'classic':'arena');
+}
+$('coachBtn').addEventListener('click',()=>{
+  if(!tut)return;
+  if(TUT[tut.i].k==='xp'){$('coach').classList.remove('on');st='play';addXp(need(run.lv)-run.xp+1);return}
+  tutNext();
+});
+$('skipTut').addEventListener('click',()=>{if(tut)endTut()});
+$('tutBtn').addEventListener('click',()=>{if(st!=='play'&&st!=='tut'&&st!=='perk')startTut()});
+function renderGalSecs(a){
+  const L=$('galList');L.innerHTML='';
+  [['arena','Modo Arena'],['classic','Modo clásico']].forEach(([m,t])=>{
+    const h=document.createElement('h3');h.className='sec';h.style.gridColumn='1/3';h.textContent=t;L.append(h);
+    const l=a.filter(x=>(x.m||'arena')===m);
+    if(!l.length){const p=document.createElement('p');p.style.cssText='grid-column:1/3;color:var(--muted);margin:0';p.textContent='Aún no hay torres guardadas.';L.append(p)}
+    l.forEach(galItem);
+  });
+}
+try{mode=sv.mode==='classic'?'classic':'arena';best=+localStorage.getItem(mode==='classic'?'torre-record-c':'torre-record')||0}catch(e){}
+$('mt').textContent='';$('mp').textContent='';
+modeTxt();resize();reset();requestAnimationFrame(frame);
+if(first)startTut();
 </script>
 </body>
 </html>

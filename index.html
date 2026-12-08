@@ -966,6 +966,13 @@ $('mt').textContent='';$('mp').textContent='';
 modeTxt();resize();reset();requestAnimationFrame(frame);
 langTxt();document.documentElement.lang=lang;if(lang!=='es')trAll();
 if(first)startTut();
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .catch(error => console.error("Error offline:", error));
+  });
+}
 </script>
 </body>
 </html>

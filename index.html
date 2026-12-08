@@ -82,6 +82,10 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 #wrap.locked::after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 70px rgba(255,40,60,.7);pointer-events:none}
 #fade{position:fixed;inset:0;z-index:4;background:#fff;opacity:0;pointer-events:none}
 #fade.go{animation:fd .8s ease-out}
+.ic{width:1.1em;height:1.1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em;margin-right:2px}
+.pot .ic{width:26px;height:26px;margin:0}
+.rv{color:var(--rc)}
+.rv .ic{width:84px;height:84px;margin:0}
 :root:root[data-arena='zen']{--bg2:#e3f4ea;--bg1:#9fd0cc;--fg:#12403c;--muted:#3f6f6a;--card:rgba(255,255,255,.72);--panel:rgba(247,255,252,.97);--accent:#2f9e8f}
 #side #modeBtn{background:var(--accent);color:#fff;font-weight:900;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 #msg h1:empty,#msg p:empty{display:none}
@@ -174,7 +178,7 @@ button:hover{filter:brightness(1.08)}
   <div id="flash"></div>
   <div id="gain"></div>
   <div id="evs"></div>
-  <div id="lock"><b>⛔ ¡AVISO!</b><span>¡No toques o se derrumba! · <i id="lockN">0</i> s</span></div>
+  <div id="lock"><b>¡AVISO!</b><span>¡No toques o se derrumba! · <i id="lockN">0</i> s</span></div>
   <div id="fade"></div>
   <div id="coach"><p id="coachT"></p><button id="coachBtn" type="button">Siguiente</button></div>
   <button id="skipTut" type="button">Omitir</button>
@@ -188,7 +192,7 @@ button:hover{filter:brightness(1.08)}
   <div id="xp"><div id="lv">Nv 1</div><div id="xpbar"><i id="xpfill"></i></div></div>
   <div id="perk" class="hide" role="dialog" aria-label="Elige una mejora"><div class="panel"><h2 id="pt">¡Nivel 2!</h2><p>Elige una mejora para esta partida (o pulsa 1, 2 o 3)</p><div id="perkList"></div></div></div>
   <div id="coins"><i class="coin"></i><span id="coinN">0</span></div>
-  <button id="shopBtn" type="button">Tienda</button><button id="menuBtn" type="button" aria-label="Menú" aria-expanded="false"><i></i><i></i><i></i></button><nav id="side"><button id="modeBtn" type="button"></button><button id="galBtn" type="button">Mis torres</button><button id="notesBtn" type="button">Notas de actualización</button><button id="tutBtn" type="button">Tutorial</button><button id="sndBtn" type="button">Sonido: sí</button></nav><button id="viewBtn" type="button">Ver torre completa</button>
+  <button id="shopBtn" type="button">Tienda</button><button id="menuBtn" type="button" aria-label="Menú" aria-expanded="false"><i></i><i></i><i></i></button><nav id="side"><button id="modeBtn" type="button"></button><button id="galBtn" type="button">Mis torres</button><button id="notesBtn" type="button">Notas de actualización</button><button id="tutBtn" type="button">Tutorial</button><button id="sndBtn" type="button">Sonido: sí</button><button id="langBtn" type="button"></button></nav><button id="viewBtn" type="button">Ver torre completa</button>
   <div id="shop" class="hide" role="dialog" aria-label="Tienda">
     <div class="panel">
       <div class="ptop"><h2>Tienda</h2><div><i class="coin"></i><span id="shopCoins">0</span></div></div>
@@ -265,13 +269,13 @@ function lockHit(){
   const e=run.ev;
   if(e.lock>2.5)return;
   e.lock=0;
-  if(e.shield>0){e.shield=0;flash('🛡️ ¡Escudo!');tone(300,.25);evUI();return}
+  if(e.shield>0){e.shield=0;flash('¡Escudo!');tone(300,.25);evUI();return}
   if(M('lives')>0){run.m.lives--;flash('¡Salvado!');tone(300,.25);evUI();return}
   snap();
   const k=Math.min(10,blocks.length-1);
   for(let i=0;i<k;i++){const j=blocks.length-1-i,b=blocks[j];debris.push({x:b.x,w:b.w,sy:j*H,vy:i*50+Math.random()*120,l:j})}
   blocks.splice(blocks.length-k,k);
-  flash('💥 ¡Se derrumbó!');
+  flash('¡Se derrumbó!');
   gameOver();
 }
 function spawnEv(){
@@ -284,7 +288,7 @@ function spawnEv(){
   if(d.id==='meteor')run.rockT=1.5;
   if(d.id==='chest')earn(6+Math.round(run.lv/2),'Cofre');
   if(d.id==='repair')PERKS.find(p=>p.id==='wide').now(40);
-  flash(d.ic+' ¡'+d.n+'!');
+  flash('¡'+d.n+'!');
   tone(d.good?660:130,.35,d.good?'triangle':'sawtooth');
   evUI();
 }
@@ -308,9 +312,9 @@ const ARS=[
 function setArena(i,quiet){
   arenaI=i;const a=ARS[i];
   document.documentElement.dataset.arena=mode==='classic'?'zen':a.id;
-  $('arena').innerHTML=mode==='classic'?'<b>🌿 Modo clásico</b><br>Sin arenas ni eventos':`<b>${a.ic} ${a.n}</b> · monedas ×${a.m}<br>${a.d}`;
+  $('arena').innerHTML=mode==='classic'?'<b>'+ic('leaf')+' Modo clásico</b><br>Sin arenas ni eventos':`<b>${ic(a.id)} ${a.n}</b> · monedas ×${a.m}<br>${a.d}`;
   initParts();
-  if(!quiet){flash(a.ic+' '+a.n);tone(P[3],.3);const f=$('fade');f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}
+  if(!quiet){flash(a.n);tone(P[3],.3);const f=$('fade');f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}
 }
 function initParts(){
   parts=[];if(ARS[arenaI].id==='meadow'&&mode!=='classic')return;
@@ -344,7 +348,7 @@ function levelEvent(l){
 }
 function evUI(){
   const e=run.ev,L=[];
-  for(const d of EVD)if(d.t&&e[d.id]>0)L.push(`<div class='evl${d.good?' good':''}'>${d.ic} ${d.n} · ${Math.ceil(e[d.id])} s</div>`);
+  for(const d of EVD)if(d.t&&e[d.id]>0)L.push(`<div class='evl${d.good?' good':''}'>${ic(d.id)} ${d.n} · ${Math.ceil(e[d.id])} s</div>`);
   
   const h=L.join('');if(h!==evH){evH=h;$('evs').innerHTML=h}
   $('lock').classList.toggle('on',e.lock>0);$('wrap').classList.toggle('locked',e.lock>0);$('wrap').classList.toggle('fog',e.fog>0);
@@ -404,7 +408,7 @@ function addXp(x){
 }
 function rollPerks(){
   const lv=run.lv,L=sv.up.luck||0,w=[Math.max(20,55-2*lv)-2*L,27,13+lv+.8*L,5+lv/2+.5*L],tot=w.reduce((a,b)=>a+b);
-  return [...PERKS].sort(()=>Math.random()-.5).slice(0,3).map(p=>{
+  return PERKS.filter(p=>!(mode==='classic'&&(p.id==='slow'||p.id==='ramp')&&Math.random()<.7)).sort(()=>Math.random()-.5).slice(0,3).map(p=>{
     let x=Math.random()*tot,r=0;while(r<3&&x>=w[r]){x-=w[r];r++}
     return {p,r:Math.max(r,p.min||0)};
   });
@@ -427,6 +431,8 @@ function pick(i){
 function showCoins(){$('coinN').textContent=sv.coins;$('shopCoins').textContent=sv.coins}
 function earn(n,txt){
   n=Math.round(n*(1+.25*sv.up.gold+M('coins'))*ARS[arenaI].m*(run.ev.goldrain>0?2:1)*(run.ev.tax>0?.5:1));
+  if(mode==='classic'){sv.cf=(sv.cf||0)+n*.2;n=Math.floor(sv.cf);sv.cf-=n}
+  if(n<=0)return;
   sv.coins+=n;runCoins+=n;save();showCoins();tone(1318,.07,'sine');
   const g=$('gain');g.textContent=txt+' +'+n;g.classList.remove('go');void g.offsetWidth;g.classList.add('go');
 }
@@ -474,6 +480,7 @@ function speed(){
   if(k==='time')v*=Math.sin(tt*3.3)>.55?.05:1.35;
   if(k==='honey')v*=.3+1.5*Math.min(1,Math.abs(cur.x+cur.w/2-W/2)/(W/2));
   if(k==='casino')v*=rv;
+  if(mode==='classic')v*=1+Math.min(.5,score*.004);
   return evSpd(v);
 }
 
@@ -482,7 +489,7 @@ function drop(){
   const d=cur.x-top.x,ad=Math.abs(d),lvl=blocks.length;
   if(ad>=top.w){ // fallo total
     debris.push({x:cur.x,w:cur.w,sy:lvl*H,vy:0,l:lvl});
-    if(run.ev.shield>0){run.ev.shield=0;combo=0;flash('🛡️ ¡Escudo!');tone(300,.25);spawn();evUI();return}
+    if(run.ev.shield>0){run.ev.shield=0;combo=0;flash('¡Escudo!');tone(300,.25);spawn();evUI();return}
     if(M('lives')>0){run.m.lives--;combo=0;flash('¡Salvado!');tone(300,.25);spawn();return}
     return gameOver();
   }
@@ -641,7 +648,7 @@ $('shopClose').addEventListener('click',()=>{shopOpen=false;$('shop').classList.
 $('perkList').addEventListener('click',e=>{const b=e.target.closest('.card');if(b)pick(+b.dataset.i)});
 document.addEventListener('keydown',e=>{if(st==='perk'&&e.key.length===1&&e.key>='1'&&e.key<='3')pick(+e.key-1)});
 const VER='1.1';
-const NOTES=[{v:'1.1',s:'Modo clásico, tutorial interactivo, torres separadas por modo y nuevo nombre: Tower Blast.',t:['Nuevo Modo clásico: sin arenas, eventos ni pociones, con fondo y música relajantes y récords propios.','Botón destacado en el menú para cambiar entre Modo clásico y Modo Arena.','Mis torres separa las torres guardadas por modo: Arena y Clásico.','Tutorial interactivo para jugadores nuevos, con pausas para explicar. Se puede omitir arriba a la derecha y repetir desde el menú.','Se quita el texto de bienvenida de la pantalla inicial: el tutorial lo explica todo.','El juego pasa a llamarse Tower Blast.']},{v:'1.0',s:'Cofres, pociones y skins, mejoras nuevas en la tienda, torres guardadas, menú lateral y más. Toca Ver detalles.',t:['Notas de actualización: cada vez que haya novedades verás este aviso una sola vez.','Tienda: nueva mejora Trébol de la suerte (mejores rarezas al subir de nivel, con un efecto pequeño).','Tienda: cofres Común, Raro, Épico y Legendario con mejoras, pociones y skins. Cuanto mejor el cofre, más opciones de pociones y skins.','Pociones: se activan en partida con un toque, abajo a la izquierda.','Skins exclusivas con efectos animados.','Al derrumbarse: botón para ver la torre completa, guardarla y consultarla en Mis torres.','Menú lateral (tres rayas, arriba a la izquierda) con Mis torres, estas notas y el control de sonido.','El aviso de novedades ahora es un resumen breve con acceso a estos detalles.','Interfaz renovada y aún minimalista: tarjetas con relieve, chips y barra de XP con brillo.','La XP depende de la rapidez: si el bloque pasa más de una vez por la zona de colocación ganas menos XP, salvo que un evento o arena (cambio de dirección, saltos, turbulencia, meteoritos) te haya estorbado dentro de esa zona.','Colores y efectos están unidos en la pestaña Skins.','Las torres guardadas conservan el brillo y las chispas de tu skin.','Puedes ampliar y alejar las imágenes de las torres.','Música ambiental distinta en cada arena y más efectos de sonido.','Se desactivan el clic derecho y los atajos de inspección (solo es un freno, no una protección real).','Corregido: el botón de las tres rayas ya no inicia la partida y el menú se despliega sin superponerse.','Las torres guardadas se guardan como datos y se redibujan a la resolución necesaria: al ampliarlas no pierden calidad y siempre se ven completas al abrirlas.']}];
+const NOTES=[{v:'1.1',s:'Modo clásico, tutorial interactivo, torres separadas por modo y nuevo nombre: Tower Blast.',t:['Nuevo Modo clásico: sin arenas, eventos ni pociones, con fondo y música relajantes y récords propios.','Botón destacado en el menú para cambiar entre Modo clásico y Modo Arena.','Mis torres separa las torres guardadas por modo: Arena y Clásico.','Tutorial interactivo para jugadores nuevos, con pausas para explicar. Se puede omitir arriba a la derecha y repetir desde el menú.','Se quita el texto de bienvenida de la pantalla inicial: el tutorial lo explica todo.','El juego pasa a llamarse Tower Blast.','Selector de idioma en el menú: español, inglés, catalán y gallego.']},{v:'1.0',s:'Cofres, pociones y skins, mejoras nuevas en la tienda, torres guardadas, menú lateral y más. Toca Ver detalles.',t:['Notas de actualización: cada vez que haya novedades verás este aviso una sola vez.','Tienda: nueva mejora Trébol de la suerte (mejores rarezas al subir de nivel, con un efecto pequeño).','Tienda: cofres Común, Raro, Épico y Legendario con mejoras, pociones y skins. Cuanto mejor el cofre, más opciones de pociones y skins.','Pociones: se activan en partida con un toque, abajo a la izquierda.','Skins exclusivas con efectos animados.','Al derrumbarse: botón para ver la torre completa, guardarla y consultarla en Mis torres.','Menú lateral (tres rayas, arriba a la izquierda) con Mis torres, estas notas y el control de sonido.','El aviso de novedades ahora es un resumen breve con acceso a estos detalles.','Interfaz renovada y aún minimalista: tarjetas con relieve, chips y barra de XP con brillo.','La XP depende de la rapidez: si el bloque pasa más de una vez por la zona de colocación ganas menos XP, salvo que un evento o arena (cambio de dirección, saltos, turbulencia, meteoritos) te haya estorbado dentro de esa zona.','Colores y efectos están unidos en la pestaña Skins.','Las torres guardadas conservan el brillo y las chispas de tu skin.','Puedes ampliar y alejar las imágenes de las torres.','Música ambiental distinta en cada arena y más efectos de sonido.','Se desactivan el clic derecho y los atajos de inspección (solo es un freno, no una protección real).','Corregido: el botón de las tres rayas ya no inicia la partida y el menú se despliega sin superponerse.','Las torres guardadas se guardan como datos y se redibujan a la resolución necesaria: al ampliarlas no pierden calidad y siempre se ven completas al abrirlas.']}];
 let tOv=null;const tn=()=>tOv==null?performance.now()/1000:tOv;
 const SK={
  flame:{n:'Llamas vivas',r:1,s:95,g:'#ff6a00',h:l=>12+Math.sin(tn()*3+l*.7)*16},
@@ -669,7 +676,7 @@ function rollChest(ci){
   }
   if(kind===1){
     const id=POTS[Math.floor(Math.random()*POTS.length)],q=[1,1,2,2][ci],d=EVD.find(x=>x.id===id);
-    sv.pots[id]=(sv.pots[id]||0)+q;return {ic:d.ic,t:'Poción: '+d.n+' ×'+q,d:'Úsala en partida, abajo a la izquierda'};
+    sv.pots[id]=(sv.pots[id]||0)+q;return {ic:d.id,t:'Poción: '+d.n+' ×'+q,d:'Úsala en partida, abajo a la izquierda'};
   }
   const free=Object.keys(SK).filter(k=>!sv.skins.includes(k));
   if(!free.length){const n=Math.round(c.price*.8);sv.coins+=n;return {ic:'\ud83e\ude99',t:'+'+n+' monedas',d:'Ya tienes todas las skins'}}
@@ -680,13 +687,13 @@ function openChest(i){
   const c=CH[i];if(sv.coins<c.price)return;
   sv.coins-=c.price;const r=rollChest(i);save();showCoins();potH='';
   const pn=$('rv').querySelector('.panel');pn.style.setProperty('--rc',c.c);
-  $('rvI').textContent='\ud83e\uddf0';$('rvI').className='rv shake';$('rvT').textContent=c.n;$('rvD').textContent='Abriendo…';$('rvOk').style.visibility='hidden';
+  $('rvI').innerHTML=ic('chest');$('rvI').className='rv shake';$('rvT').textContent=c.n;$('rvD').textContent='Abriendo…';$('rvOk').style.visibility='hidden';
   OV('rv',true);[0,150,300].forEach(ms=>setTimeout(()=>tone(160+ms/3,.1,'square'),ms));
-  setTimeout(()=>{pn.style.setProperty('--rc',r.col||c.c);$('rvI').textContent=r.ic;$('rvI').className='rv pop';$('rvT').textContent=r.t;$('rvD').textContent=r.d;$('rvOk').style.visibility='visible';tone(P[4]*2,.4)},1100);
+  setTimeout(()=>{pn.style.setProperty('--rc',r.col||c.c);$('rvI').innerHTML=ic(r.ic);$('rvI').className='rv pop';$('rvT').textContent=r.t;$('rvD').textContent=r.d;$('rvOk').style.visibility='visible';tone(P[4]*2,.4)},1100);
 }
 $('rvOk').addEventListener('click',()=>{OV('rv',false);renderShop()});
 function renderChests(){
-  const pi=Object.keys(sv.pots).filter(k=>sv.pots[k]>0).map(k=>EVD.find(d=>d.id===k).ic+'×'+sv.pots[k]).join(' ');
+  const pi=Object.keys(sv.pots).filter(k=>sv.pots[k]>0).map(k=>ic(k)+'×'+sv.pots[k]).join(' ');
   $('shopList').innerHTML=`<p style='margin:0 0 6px;color:var(--muted);font-size:13px'>Pociones: ${pi||'ninguna'}</p>`+CH.map((c,i)=>`<div class='item'><div class='info'><b style='color:${c.c}'>${c.n}</b><small>${c.w[0]} % mejora · ${c.w[1]} % poción · ${c.w[2]} % skin</small></div><button class='buy' data-act='chest:${i}'${sv.coins<c.price?' disabled':''}><i class='coin'></i>${c.price}</button></div>`).join('');
 }
 function renderSkins(){
@@ -696,13 +703,13 @@ function renderSkins(){
 }
 let potH='';
 function potUI(){
-  const h=st==='play'&&mode!=='classic'?Object.keys(sv.pots).filter(k=>sv.pots[k]>0).map(k=>{const d=EVD.find(x=>x.id===k);return `<button class='pot' data-p='${k}' aria-label='${d.n}'>${d.ic}<i>${sv.pots[k]}</i></button>`}).join(''):'';
+  const h=st==='play'&&mode!=='classic'?Object.keys(sv.pots).filter(k=>sv.pots[k]>0).map(k=>{const d=EVD.find(x=>x.id===k);return `<button class='pot' data-p='${k}' aria-label='${d.n}'>${ic(d.id)}<i>${sv.pots[k]}</i></button>`}).join(''):'';
   if(h!==potH){potH=h;$('pots').innerHTML=h;$('pots').style.display=h?'flex':'none'}
 }
 function usePot(id){
   if(st!=='play'||mode==='classic'||!(sv.pots[id]>0))return;
   const d=EVD.find(x=>x.id===id);
-  sv.pots[id]--;save();run.ev[id]=d.dur;flash(d.ic+' ¡'+d.n+'!');tone(660,.3,'triangle');evUI();
+  sv.pots[id]--;save();run.ev[id]=d.dur;flash('¡'+d.n+'!');tone(660,.3,'triangle');evUI();
 }
 $('pots').addEventListener('pointerdown',e=>{const b=e.target.closest('.pot');if(b)usePot(b.dataset.p)});
 let lastTower=null,snapped=0;
@@ -716,7 +723,7 @@ function drawTower(cv2,q){
     c.fillStyle='hsl('+hh+' 85% 72%)';c.fillRect(ox+b.x*sc,y,b.w*sc,Math.max(1,4*sc))});
   c.shadowBlur=0;
   if(K){c.fillStyle=K.g;for(let i=0;i<40;i++){const r=Math.abs(Math.sin(i*91.7)),r2=Math.abs(Math.sin(i*37.3)),bi=Math.floor(r*n),b=q.b[bi];c.globalAlpha=.4+.6*r2;c.beginPath();c.arc(ox+(b.x+r2*b.w)*sc,by-(bi+1)*H*sc-r2*14,1.6+r2*1.8,0,6.3);c.fill()}c.globalAlpha=1}
-  c.fillStyle=q.m==='classic'?'#0f3d3a':'#fff';c.font='bold 16px system-ui';c.textAlign='center';c.fillText(q.s+' pisos · '+q.a,w/2,20);tOv=null;c.setTransform(1,0,0,1,0,0);
+  c.fillStyle=q.m==='classic'?'#0f3d3a':'#fff';c.font='bold 16px system-ui';c.textAlign='center';c.fillText(trS(q.s+' pisos · '+q.a),w/2,20);tOv=null;c.setTransform(1,0,0,1,0,0);
 }
 $('viewBtn').addEventListener('click',()=>{if(!lastTower)return;$('vT').textContent='Tu torre: '+lastTower.s+' pisos';drawTower($('vc'),lastTower);$('vSave').disabled=false;$('vSave').textContent='Guardar torre';OV('view',true)});
 $('vClose').addEventListener('click',()=>OV('view',false));
@@ -782,6 +789,116 @@ function music(){
 document.addEventListener('pointerdown',()=>{try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}});
 document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('keydown',e=>{const m=e.ctrlKey||e.metaKey;if(e.key==='F12'||(m&&e.code==='KeyU')||(m&&e.shiftKey&&['KeyI','KeyJ','KeyC'].includes(e.code))||(e.metaKey&&e.altKey&&['KeyI','KeyJ','KeyC'].includes(e.code)))e.preventDefault()});
+const S=d=>`<path d='${d}'/>`;
+const ICO={
+ leaf:S('M5 19C5 10 11 5 19 5c0 8-5 14-14 14zM5 19l8-8'),
+ ice:S('M12 3v18M4.5 7.5l15 9M19.5 7.5l-15 9'),
+ desert:`<circle cx='12' cy='12' r='4'/>`+S('M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2'),
+ fire:S('M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z'),
+ honey:S('M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z'),
+ space:S('M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5l-5.3 2.9 1.2-6L3.4 9.3l6-.7z'),
+ sea:S('M3 9c3-3 5 3 9 0s6 3 9 0M3 15c3-3 5 3 9 0s6 3 9 0'),
+ casino:`<rect x='4' y='4' width='16' height='16' rx='3'/>`+S('M9 9h.01M15 9h.01M9 15h.01M15 15h.01M12 12h.01'),
+ storm:S('M13 2L5 14h6l-1 8 8-12h-6z'),
+ mirage:S('M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z')+`<circle cx='12' cy='12' r='3'/>`,
+ time:S('M6 3h12M6 21h12M7 3c0 6 5 6 5 9s-5 3-5 9M17 3c0 6-5 6-5 9s5 3 5 9'),
+ coaster:S('M3 17c4-10 7-10 9-5s5 5 9-6'),
+ chaos:S('M3 18l2-10 5 5 2-7 2 7 5-5 2 10z'),
+ frenzy:S('M4 8h10M2 12h14M4 16h10M17 8l4 4-4 4'),
+ meteor:`<circle cx='16' cy='8' r='4'/>`+S('M13 11L4 20M10 6L4 9M18 14l-3 6'),
+ lock:`<circle cx='12' cy='12' r='9'/>`+S('M5.6 5.6l12.8 12.8'),
+ fog:S('M3 8h14M6 12h15M3 16h12M8 20h12'),
+ jitter:S('M3 12l3-6 4 12 4-12 3 6h4'),
+ termite:`<ellipse cx='12' cy='13' rx='5' ry='6'/>`+S('M12 7V4M7 10L4 8M17 10l3-2M7 16l-3 2M17 16l3 2'),
+ slowmo:`<circle cx='12' cy='12' r='9'/>`+S('M12 7v5l3 2'),
+ precise:`<circle cx='12' cy='12' r='9'/><circle cx='12' cy='12' r='4'/>`,
+ goldrain:`<circle cx='12' cy='12' r='9'/>`+S('M12 7v10'),
+ wisdom:S('M9 18h6M10 21h4M12 3a6 6 0 0 0-3 11c1 1 1 2 1 4h4c0-2 0-3 1-4a6 6 0 0 0-3-11z'),
+ magnet:S('M5 4v8a7 7 0 0 0 14 0V4h-4v8a3 3 0 0 1-6 0V4z'),
+ shield:S('M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z'),
+ ghost:S('M5 21V11a7 7 0 0 1 14 0v10l-3-2-2 2-2-2-2 2-2-2z'),
+ slip:S('M4 8c2 10 9 13 16 9-6 1-10-3-11-11z'),
+ tax:S('M3 9l9-5 9 5M5 9v9M10 9v9M14 9v9M19 9v9M3 21h18'),
+ hop:S('M12 20V6M6 12l6-6 6 6'),
+ freeze:S('M9 5v14M15 5v14'),
+ twice:`<rect x='4' y='4' width='16' height='6' rx='1'/><rect x='4' y='14' width='16' height='6' rx='1'/>`,
+ chest:`<rect x='3' y='9' width='18' height='11' rx='2'/>`+S('M3 13h18M12 13v3M5 9a7 5 0 0 1 14 0'),
+ repair:S('M14 6a4 4 0 0 0 5 5l-9 9a2 2 0 0 1-3-3l9-9a4 4 0 0 0-2-2z'),
+ spark:S('M12 3v6M12 15v6M3 12h6M15 12h6'),
+ arenaM:S('M3 20h18M5 20V9l7-5 7 5v11')
+};
+ICO.coin=ICO.goldrain;ICO.up=ICO.hop;
+const EMO={'\ud83e\ude99':'coin','\u2b06\ufe0f':'up','\u2728':'spark','\ud83e\uddf0':'chest'};
+const ic=k=>`<svg class='ic' viewBox='0 0 24 24' aria-hidden='true'>${ICO[EMO[k]||k]||''}</svg>`;
+const DICT={
+'Tienda':['Shop','Botiga','Tenda'],'Mis torres':['My towers','Les meves torres','As miñas torres'],'Notas de actualización':['Patch notes','Notes de l’actualització','Notas da actualización'],
+'Sonido: sí':['Sound: on','So: sí','Son: si'],'Sonido: no':['Sound: off','So: no','Son: non'],'Idioma':['Language','Idioma','Idioma'],'Tutorial':['Tutorial','Tutorial','Titorial'],
+'Modo clásico':['Classic mode','Mode clàssic','Modo clásico'],'Modo Arena':['Arena mode','Mode Arena','Modo Arena'],
+'Omitir':['Skip','Omet','Omitir'],'Siguiente':['Next','Següent','Seguinte'],'Cerrar':['Close','Tanca','Pechar'],'Ver detalles':['Details','Detalls','Detalles'],'Volver':['Back','Enrere','Volver'],
+'Guardar torre':['Save tower','Desa la torre','Gardar a torre'],'¡Guardada!':['Saved!','Desada!','Gardada!'],'Ampliar':['Zoom','Amplia','Ampliar'],'Ver torre completa':['View full tower','Veure la torre sencera','Ver a torre completa'],'Tu torre':['Your tower','La teva torre','A túa torre'],
+'Genial':['Great','Genial','Xenial'],'Mejoras':['Upgrades','Millores','Melloras'],'Cofres':['Chests','Cofres','Cofres'],'Colores':['Colors','Colors','Cores'],'Efectos':['Effects','Efectes','Efectos'],
+'Usar':['Use','Usa','Usar'],'En uso':['In use','En ús','En uso'],'Máximo':['Max','Màxim','Máximo'],'Sin skin':['No skin','Sense skin','Sen skin'],
+'Toca para empezar':['Tap to start','Toca per començar','Toca para comezar'],'Toca para reintentar':['Tap to retry','Toca per reintentar','Toca para reintentar'],
+'Récord superado':['Record beaten','Rècord superat','Récord superado'],'¡Nuevo récord!':['New record!','Nou rècord!','Novo récord!'],'Récord':['Best','Rècord','Récord'],
+'Altura':['Height','Alçada','Altura'],'Monedas':['Coins','Monedes','Moedas'],'monedas':['coins','monedes','moedas'],'pisos':['floors','pisos','pisos'],'Piso':['Floor','Pis','Piso'],
+'Se derrumbó':['It collapsed','S’ha esfondrat','Derrubouse'],'Novedades':['News','Novetats','Novidades'],'Versión':['Version','Versió','Versión'],
+'Pociones':['Potions','Pocions','Poucións'],'ninguna':['none','cap','ningunha'],'Aún no hay torres guardadas.':['No saved towers yet.','Encara no hi ha torres desades.','Aínda non hai torres gardadas.'],
+'Aún no tienes efectos. Se consiguen en los cofres.':['You have no effects yet. Get them from chests.','Encara no tens efectes. S’aconsegueixen als cofres.','Aínda non tes efectos. Coníguense nos cofres.'],
+'Sin arenas ni eventos':['No arenas or events','Sense arenes ni esdeveniments','Sen arenas nin eventos'],'¡AVISO!':['WARNING!','AVÍS!','AVISO!'],
+'¡No toques o se derrumba!':['Don’t touch or it collapses!','No toquis o s’esfondra!','Non toques ou derrúbase!'],'Nivel':['Level','Nivell','Nivel'],'nivel':['level','nivell','nivel'],
+'Elige una mejora para esta partida (o pulsa 1, 2 o 3)':['Pick an upgrade for this run (or press 1, 2 or 3)','Tria una millora per a aquesta partida (o prem 1, 2 o 3)','Escolle unha mellora para esta partida (ou preme 1, 2 ou 3)'],
+'Abriendo…':['Opening…','Obrint…','Abrindo…'],'Subir de nivel':['Level up','Puja de nivell','Subir de nivel'],'Empezar':['Start','Comença','Comezar'],
+'Cofre común':['Common chest','Cofre comú','Cofre común'],'Cofre raro':['Rare chest','Cofre rar','Cofre raro'],'Cofre épico':['Epic chest','Cofre èpic','Cofre épico'],'Cofre legendario':['Legendary chest','Cofre llegendari','Cofre lendario'],
+'Común':['Common','Comú','Común'],'Raro':['Rare','Rar','Raro'],'Épico':['Epic','Èpic','Épico'],'Legendario':['Legendary','Llegendari','Lendario'],
+'mejora':['upgrade','millora','mellora'],'poción':['potion','poció','poución'],'Poción':['Potion','Poció','Poución'],
+'Mejora aplicada en la tienda':['Upgrade applied in the shop','Millora aplicada a la botiga','Mellora aplicada na tenda'],
+'Pulso firme':['Steady hand','Pols ferm','Pulso firme'],'Base ancha':['Wide base','Base ampla','Base ancha'],'Tiempo lento':['Slow time','Temps lent','Tempo lento'],'Imán de oro':['Gold magnet','Imant d’or','Imán de ouro'],'Trébol de la suerte':['Lucky clover','Trèvol de la sort','Trevo da sorte'],
+'Atardecer':['Sunset','Posta de sol','Solpor'],'Fuego':['Fire','Foc','Lume'],'Océano':['Ocean','Oceà','Océano'],'Bosque':['Forest','Bosc','Bosque'],'Neón':['Neon','Neó','Neón'],'Oro':['Gold','Or','Ouro'],
+'Llamas vivas':['Living flames','Flames vives','Chamas vivas'],'Neón pulsante':['Pulsing neon','Neó pulsant','Neón pulsante'],'Cristal helado':['Frozen crystal','Cristall gelat','Cristal xeado'],'Oro líquido':['Liquid gold','Or líquid','Ouro líquido'],'Galaxia':['Galaxy','Galàxia','Galaxia'],'Arcoíris eléctrico':['Electric rainbow','Arc de Sant Martí elèctric','Arco da vella eléctrico'],
+'Más lento':['Slower','Més lent','Máis lento'],'Sin prisas':['No rush','Sense pressa','Sen présa'],'Pulso de cirujano':['Surgeon’s hand','Pols de cirurgià','Pulso de cirurxián'],'Crecer al acertar':['Grow on hit','Crèixer en encertar','Medrar ao acertar'],'Bloque ancho':['Wide block','Bloc ample','Bloque ancho'],
+'Red de seguridad':['Safety net','Xarxa de seguretat','Rede de seguridade'],'Corte suave':['Soft cut','Tall suau','Corte suave'],'Fortuna':['Fortune','Fortuna','Fortuna'],'Bolsa de monedas':['Coin pouch','Bossa de monedes','Bolsa de moedas'],'Bolsa':['Pouch','Bossa','Bolsa'],
+'Premio de piso':['Floor bonus','Premi de pis','Premio de piso'],'Perfecto de oro':['Golden perfect','Perfecte d’or','Perfecto de ouro'],'Chispa perfecta':['Perfect spark','Espurna perfecta','Chispa perfecta'],'Aprendiz':['Apprentice','Aprenent','Aprendiz'],'Ojo de halcón':['Hawk eye','Ull de falcó','Ollo de falcón'],'De 2 en 2':['Two at a time','De 2 en 2','De 2 en 2'],
+'Pradera':['Meadow','Prat','Pradaría'],'Arena helada':['Frozen arena','Arena gelada','Arena xeada'],'Desierto':['Desert','Desert','Deserto'],'Volcán':['Volcano','Volcà','Volcán'],'Pantano de miel':['Honey swamp','Pantà de mel','Pantano de mel'],'Espacio':['Space','Espai','Espazo'],
+'Abismo marino':['Ocean abyss','Abisme marí','Abismo mariño'],'Casino':['Casino','Casino','Casino'],'Tormenta':['Storm','Tempesta','Tormenta'],'Espejismo':['Mirage','Miratge','Espellismo'],'Grieta temporal':['Time rift','Esquerda temporal','Fenda temporal'],
+'Montaña rusa':['Roller coaster','Muntanya russa','Montaña rusa'],'Caos dorado':['Golden chaos','Caos daurat','Caos dourado'],'Clásico':['Classic','Clàssic','Clásico'],
+'Frenesí':['Frenzy','Frenesí','Frenesí'],'Meteoritos':['Meteors','Meteorits','Meteoritos'],'Niebla':['Fog','Boira','Néboa'],'Turbulencia':['Turbulence','Turbulència','Turbulencia'],'Termitas':['Termites','Tèrmits','Termitas'],
+'Precisión':['Precision','Precisió','Precisión'],'Lluvia de oro':['Gold rain','Pluja d’or','Choiva de ouro'],'Sabiduría':['Wisdom','Saviesa','Sabedoría'],'Imán de bloques':['Block magnet','Imant de blocs','Imán de bloques'],'Escudo':['Shield','Escut','Escudo'],
+'Torre fantasma':['Ghost tower','Torre fantasma','Torre pantasma'],'Resbalón':['Slip','Relliscada','Esvarón'],'Impuesto':['Tax','Impost','Imposto'],'Saltos':['Jumps','Salts','Saltos'],'Tiempo detenido':['Time stop','Temps aturat','Tempo detido'],'Obra exprés':['Express build','Obra exprés','Obra exprés'],'Cofre':['Chest','Cofre','Cofre'],'Reparación':['Repair','Reparació','Reparación'],
+'Perfecto':['Perfect','Perfecte','Perfecto'],'¡Salvado!':['Saved!','Salvat!','Salvado!'],'¡Se derrumbó!':['It collapsed!','S’ha esfondrat!','Derrubouse!'],'¡Casi! Otra vez':['Almost! Again','Quasi! Una altra vegada','Case! Outra vez'],
+'¡Bienvenido a Tower Blast! Vamos a construir tu primera torre. Te guio paso a paso.':['Welcome to Tower Blast! Let’s build your first tower. I’ll guide you step by step.','Benvingut a Tower Blast! Construirem la teva primera torre. Et guio pas a pas.','Benvido a Tower Blast! Imos construír a túa primeira torre. Guíote paso a paso.'],
+'Este bloque va de lado a lado. Toca la pantalla para soltarlo sobre la torre.':['This block moves side to side. Tap the screen to drop it onto the tower.','Aquest bloc va d’un costat a l’altre. Toca la pantalla per deixar-lo anar sobre la torre.','Este bloque vai dun lado a outro. Toca a pantalla para soltálo sobre a torre.'],
+'Lo que sobresale se corta y la torre se estrecha. Cuanto más alineado, menos pierdes.':['What sticks out gets cut and the tower narrows. The better aligned, the less you lose.','El que sobresurt es talla i la torre s’estreny. Com més alineat, menys perds.','O que sobresae córtase e a torre estréitase. Canto máis aliñado, menos perdes.'],
+'Ahora busca un PERFECTO: suéltalo casi exacto y no se corta nada. Hay un pequeño margen.':['Now go for a PERFECT: drop it almost exactly and nothing gets cut. There is a small margin.','Ara busca un PERFECTE: deixa’l gairebé exacte i no es talla res. Hi ha un petit marge.','Agora busca un PERFECTO: soléo case exacto e non se corta nada. Hai un pequeno marxe.'],
+'Los perfectos seguidos forman un combo: a partir de tres, el bloque vuelve a crecer.':['Consecutive perfects build a combo: from three on, the block grows back.','Els perfectes seguits formen un combo: a partir de tres, el bloc torna a crèixer.','Os perfectos seguidos forman un combo: a partir de tres, o bloque volve medrar.'],
+'Cada bloque da XP (barra de la derecha). Si tardas varias pasadas en soltarlo, ganas menos.':['Each block gives XP (bar on the right). If you take several passes to drop it, you earn less.','Cada bloc dona XP (barra de la dreta). Si tardes diverses passades a deixar-lo anar, guanyes menys.','Cada bloque dá XP (barra da dereita). Se tardas varias pasadas en soltalo, gañas menos.'],
+'Al llenar la barra subes de nivel y eliges 1 de 3 mejoras. Te regalo XP para que lo veas.':['Filling the bar levels you up and you pick 1 of 3 upgrades. Here is some free XP so you can see it.','En omplir la barra puges de nivell i tries 1 de 3 millores. Et regalo XP perquè ho vegis.','Ao encher a barra subes de nivel e escolles 1 de 3 melloras. Fáchote un agasallo de XP para que o vexas.'],
+'Cada 5 pisos ganas monedas. Gástalas en la Tienda: mejoras, colores, skins y cofres.':['Every 5 floors you earn coins. Spend them in the Shop: upgrades, colors, skins and chests.','Cada 5 pisos guanyes monedes. Gasta-les a la Botiga: millores, colors, skins i cofres.','Cada 5 pisos gañas moedas. Gastáas na Tenda: melloras, cores, skins e cofres.'],
+'En el Modo Arena el escenario cambia según subes y, desde el nivel 10, llegan eventos y pociones. En el Modo clásico juegas tranquilo, sin nada de eso. Se cambia en el menú.':['In Arena mode the scenery changes as you climb and, from level 10, events and potions appear. In Classic mode you play relaxed, with none of that. Switch it in the menu.','Al Mode Arena l’escenari canvia segons puges i, des del nivell 10, arriben esdeveniments i pocions. Al Mode clàssic jugues tranquil, sense res d’això. Es canvia al menú.','No Modo Arena o escenario cambia segundo subes e, desde o nivel 10, chegan eventos e poucións. No Modo clásico xogas tranquilo, sen nada diso. Cámbiase no menú.'],
+'¡Listo! Ya conoces lo básico. A por la torre más alta.':['Ready! You know the basics. Go for the tallest tower.','Llest! Ja coneixes el bàsic. A per la torre més alta.','Listo! Xa coñeces o básico. A por a torre máis alta.']
+};
+const LG=['es','en','ca','gl'],LN={es:'Español',en:'English',ca:'Català',gl:'Galego'};
+let lang=LG.includes(sv.lang)?sv.lang:'es',RX=null,rq=0;
+function trS(s){
+  if(lang==='es')return s;
+  if(!RX)RX=new RegExp('(?<![A-Za-zÀ-ÿ0-9])('+Object.keys(DICT).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.?]/g,m=>'['+m+']')).join('|')+')(?![A-Za-zÀ-ÿ])','g');
+  const i=LG.indexOf(lang)-1;
+  return s.replace(RX,m=>DICT[m][i]||m).replace(/¡/g,'');
+}
+const mo=new MutationObserver(()=>{if(lang!=='es'&&!rq)rq=requestAnimationFrame(()=>{rq=0;trAll()})});
+function trAll(){
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
+  while((n=w.nextNode())){
+    const tg=n.parentNode.tagName;if(tg==='SCRIPT'||tg==='STYLE')continue;
+    if(n.__l!==n.nodeValue)n.__o=n.nodeValue;
+    const v=lang==='es'?n.__o:trS(n.__o);
+    if(n.nodeValue!==v)n.nodeValue=v;
+    n.__l=v;
+  }
+  mo.takeRecords();
+}
+mo.observe(document.body,{childList:true,characterData:true,subtree:true});
+const langTxt=()=>{$('langBtn').textContent='Idioma: '+LN[lang]};
+$('langBtn').addEventListener('click',()=>{lang=LG[(LG.indexOf(lang)+1)%4];sv.lang=lang;save();document.documentElement.lang=lang;langTxt();trAll()});
 const TUT=[
  {t:'¡Bienvenido a Tower Blast! Vamos a construir tu primera torre. Te guio paso a paso.',k:'btn'},
  {t:'Este bloque va de lado a lado. Toca la pantalla para soltarlo sobre la torre.',k:'drop'},
@@ -794,7 +911,7 @@ const TUT=[
  {t:'En el Modo Arena el escenario cambia según subes y, desde el nivel 10, llegan eventos y pociones. En el Modo clásico juegas tranquilo, sin nada de eso. Se cambia en el menú.',k:'btn'},
  {t:'¡Listo! Ya conoces lo básico. A por la torre más alta.',k:'btn',b:'Empezar'}
 ];
-const modeTxt=()=>{$('modeBtn').textContent=mode==='classic'?'🏟️ Modo Arena':'🌿 Modo clásico'};
+const modeTxt=()=>{$('modeBtn').innerHTML=ic(mode==='classic'?'arenaM':'leaf')+(mode==='classic'?' Modo Arena':' Modo clásico')};
 function applyMode(m){
   mode=m;sv.mode=m;save();
   try{best=+localStorage.getItem(m==='classic'?'torre-record-c':'torre-record')||0}catch(e){best=0}
@@ -847,6 +964,7 @@ function renderGalSecs(a){
 try{mode=sv.mode==='classic'?'classic':'arena';best=+localStorage.getItem(mode==='classic'?'torre-record-c':'torre-record')||0}catch(e){}
 $('mt').textContent='';$('mp').textContent='';
 modeTxt();resize();reset();requestAnimationFrame(frame);
+langTxt();document.documentElement.lang=lang;if(lang!=='es')trAll();
 if(first)startTut();
 </script>
 </body>

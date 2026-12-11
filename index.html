@@ -169,6 +169,37 @@ button:hover{filter:brightness(1.08)}
 :root:root[data-arena='fire']{--bg2:#1a0505;--bg1:#9a2d0b;--fg:#fff1e6;--muted:#ffc9a3;--card:rgba(40,10,5,.72);--panel:rgba(40,12,8,.97);--accent:#ff7a2a}
 :root:root[data-arena='space']{--bg2:#04051a;--bg1:#2a1b66;--fg:#eef0ff;--muted:#aab3ff;--card:rgba(10,10,40,.72);--panel:rgba(14,12,48,.97);--accent:#9b7bff}
 @media (prefers-reduced-motion:reduce){#flash.go,#gain.go{animation:none;opacity:1}#fade.go{animation:none}}
+
+#side{width:248px;padding:8px;gap:2px;border-radius:20px;border:1px solid rgba(255,255,255,.14)}
+#side .si{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;border-radius:12px;font-size:15px;font-weight:700}
+#side .si>span:nth-child(2){flex:1}
+#side .si small{font-size:12px;color:var(--muted);font-weight:600}
+.sic{display:inline-flex}
+.sic .ic{width:20px;height:20px;margin:0;color:var(--muted)}
+.tg{width:38px;height:22px;border-radius:999px;background:rgba(128,128,160,.45);position:relative;transition:background .2s;flex:none}
+.tg::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s}
+[aria-checked='true'] .tg{background:var(--accent)}
+[aria-checked='true'] .tg::after{transform:translateX(16px)}
+#side #modeBtn{display:flex;align-items:center;gap:10px;width:100%;padding:14px;border-radius:14px;font-size:16px;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--accent),#7c5cff);box-shadow:0 6px 18px rgba(0,0,0,.3);margin-bottom:6px;text-align:left}
+#side #modeBtn .ic{width:22px;height:22px;color:#fff;margin:0}
+.slab{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:10px 12px 4px}
+#langList{display:none;flex-direction:column;gap:2px;padding:0 0 6px 44px}
+#langList.on{display:flex}
+#langList .lo{text-align:left;padding:8px 12px;border-radius:10px;background:transparent;font-size:14px}
+#langList .lo[aria-current='true']{background:var(--accent);color:#fff}
+.chev .ic{width:16px;height:16px;transition:transform .2s}
+#langBtn[aria-expanded='true'] .chev .ic{transform:rotate(180deg)}
+:root:root[data-theme='dark'][data-arena='ice']{--bg2:#06233d;--bg1:#0e4f7c;--fg:#e6f5ff;--muted:#9cc7e6;--card:rgba(6,30,50,.76);--panel:rgba(8,34,56,.97);--accent:#4aa3ff}
+:root:root[data-theme='dark'][data-arena='desert']{--bg2:#2b1608;--bg1:#7a3f12;--fg:#ffe9d2;--muted:#e0b58a;--card:rgba(40,20,8,.76);--panel:rgba(44,22,10,.97);--accent:#ff8a3d}
+:root:root[data-theme='dark'][data-arena='honey']{--bg2:#3b2400;--bg1:#8a5a00;--fg:#fff1cc;--muted:#e6c06b;--card:rgba(50,30,0,.76);--panel:rgba(54,32,0,.97);--accent:#ffb020}
+:root:root[data-theme='dark'][data-arena='mirage']{--bg2:#20123a;--bg1:#1c3556;--fg:#f2eaff;--muted:#bba6e8;--card:rgba(28,16,52,.76);--panel:rgba(30,18,56,.97);--accent:#b48cff}
+:root:root[data-theme='dark'][data-arena='coaster']{--bg2:#3a0f26;--bg1:#5a3a10;--fg:#ffe8ee;--muted:#f0a9bd;--card:rgba(48,12,30,.76);--panel:rgba(52,14,32,.97);--accent:#6f8cff}
+:root:root[data-theme='dark'][data-arena='zen']{--bg2:#0e2a28;--bg1:#14403f;--fg:#e2f6f1;--muted:#9ccfc6;--card:rgba(10,36,34,.76);--panel:rgba(12,40,38,.97);--accent:#4fd1c0}
+:root:root[data-theme='dark'][data-arena='chaos']{--bg2:#2a0a3d;--bg1:#5a3a0c;--fg:#fff8e1;--muted:#ffe08a;--card:rgba(40,10,50,.78);--panel:rgba(42,12,52,.97);--accent:#ffcb2f}
+#evs{left:12px;right:auto;top:58px;align-items:flex-start;gap:4px}
+.evl{padding:3px 10px;font-size:12px;opacity:.92}
+#wrap:has(#shopBtn.hide) #coins{left:12px}
+html,body{overscroll-behavior:none;-webkit-touch-callout:none}
 </style>
 </head>
 <body>
@@ -192,7 +223,7 @@ button:hover{filter:brightness(1.08)}
   <div id="xp"><div id="lv">Nv 1</div><div id="xpbar"><i id="xpfill"></i></div></div>
   <div id="perk" class="hide" role="dialog" aria-label="Elige una mejora"><div class="panel"><h2 id="pt">¡Nivel 2!</h2><p>Elige una mejora para esta partida (o pulsa 1, 2 o 3)</p><div id="perkList"></div></div></div>
   <div id="coins"><i class="coin"></i><span id="coinN">0</span></div>
-  <button id="shopBtn" type="button">Tienda</button><button id="menuBtn" type="button" aria-label="Menú" aria-expanded="false"><i></i><i></i><i></i></button><nav id="side"><button id="modeBtn" type="button"></button><button id="galBtn" type="button">Mis torres</button><button id="notesBtn" type="button">Notas de actualización</button><button id="tutBtn" type="button">Tutorial</button><button id="sndBtn" type="button">Sonido: sí</button><button id="langBtn" type="button"></button></nav><button id="viewBtn" type="button">Ver torre completa</button>
+  <button id="shopBtn" type="button">Tienda</button><button id="menuBtn" type="button" aria-label="Menú" aria-expanded="false"><i></i><i></i><i></i></button><nav id="side"><button id="modeBtn" class="go" type="button"></button><button id="galBtn" class="si go" type="button"><span class="sic" data-ic="tower"></span><span>Mis torres</span></button><button id="notesBtn" class="si go" type="button"><span class="sic" data-ic="doc"></span><span>Notas de actualización</span></button><button id="tutBtn" class="si go" type="button"><span class="sic" data-ic="help"></span><span>Tutorial</span></button><div class="slab">Ajustes</div><button id="sndBtn" class="si" type="button" role="switch" aria-checked="true"><span class="sic" data-ic="sound"></span><span>Sonido</span><i class="tg"></i></button><button id="darkBtn" class="si" type="button" role="switch" aria-checked="false"><span class="sic" data-ic="moon"></span><span>Modo oscuro</span><i class="tg"></i></button><button id="langBtn" class="si" type="button" aria-expanded="false"><span class="sic" data-ic="globe"></span><span>Idioma</span><small id="langCur"></small><span class="sic chev" data-ic="chev"></span></button><div id="langList"></div></nav><button id="viewBtn" type="button">Ver torre completa</button>
   <div id="shop" class="hide" role="dialog" aria-label="Tienda">
     <div class="panel">
       <div class="ptop"><h2>Tienda</h2><div><i class="coin"></i><span id="shopCoins">0</span></div></div>
@@ -546,8 +577,24 @@ function press(e){
   else if(run.ev.lock>0)lockHit();
   else drop();
 }
-document.addEventListener('pointerdown',press);
-document.addEventListener('keydown',press);
+const downPtr=new Map();let lastAct=0,keyDown=false;
+document.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  const n=performance.now(),t=downPtr.get(e.pointerId);
+  if(t!==undefined&&n-t<1500)return;
+  downPtr.set(e.pointerId,n);
+  if(n-lastAct<150)return;
+  lastAct=n;press(e);
+});
+const relPtr=e=>{downPtr.delete(e.pointerId)};
+['pointerup','pointercancel','lostpointercapture'].forEach(t=>document.addEventListener(t,relPtr));
+window.addEventListener('blur',()=>{downPtr.clear();keyDown=false});
+document.addEventListener('keydown',e=>{
+  if(e.repeat)return;
+  if(e.code==='Space'||e.code==='Enter'){if(keyDown)return;keyDown=true}
+  press(e);
+});
+document.addEventListener('keyup',()=>{keyDown=false});
 
 function box(x,y,w,h,hh,a){
   const K=SK[sv.skin],S=K?K.s:pal().s;if(K){ctx.shadowColor=K.g;ctx.shadowBlur=12}
@@ -648,7 +695,7 @@ $('shopClose').addEventListener('click',()=>{shopOpen=false;$('shop').classList.
 $('perkList').addEventListener('click',e=>{const b=e.target.closest('.card');if(b)pick(+b.dataset.i)});
 document.addEventListener('keydown',e=>{if(st==='perk'&&e.key.length===1&&e.key>='1'&&e.key<='3')pick(+e.key-1)});
 const VER='1.1';
-const NOTES=[{v:'1.1',s:'Modo clásico, tutorial interactivo, torres separadas por modo y nuevo nombre: Tower Blast.',t:['Nuevo Modo clásico: sin arenas, eventos ni pociones, con fondo y música relajantes y récords propios.','Botón destacado en el menú para cambiar entre Modo clásico y Modo Arena.','Mis torres separa las torres guardadas por modo: Arena y Clásico.','Tutorial interactivo para jugadores nuevos, con pausas para explicar. Se puede omitir arriba a la derecha y repetir desde el menú.','Se quita el texto de bienvenida de la pantalla inicial: el tutorial lo explica todo.','El juego pasa a llamarse Tower Blast.','Selector de idioma en el menú: español, inglés, catalán y gallego.']},{v:'1.0',s:'Cofres, pociones y skins, mejoras nuevas en la tienda, torres guardadas, menú lateral y más. Toca Ver detalles.',t:['Notas de actualización: cada vez que haya novedades verás este aviso una sola vez.','Tienda: nueva mejora Trébol de la suerte (mejores rarezas al subir de nivel, con un efecto pequeño).','Tienda: cofres Común, Raro, Épico y Legendario con mejoras, pociones y skins. Cuanto mejor el cofre, más opciones de pociones y skins.','Pociones: se activan en partida con un toque, abajo a la izquierda.','Skins exclusivas con efectos animados.','Al derrumbarse: botón para ver la torre completa, guardarla y consultarla en Mis torres.','Menú lateral (tres rayas, arriba a la izquierda) con Mis torres, estas notas y el control de sonido.','El aviso de novedades ahora es un resumen breve con acceso a estos detalles.','Interfaz renovada y aún minimalista: tarjetas con relieve, chips y barra de XP con brillo.','La XP depende de la rapidez: si el bloque pasa más de una vez por la zona de colocación ganas menos XP, salvo que un evento o arena (cambio de dirección, saltos, turbulencia, meteoritos) te haya estorbado dentro de esa zona.','Colores y efectos están unidos en la pestaña Skins.','Las torres guardadas conservan el brillo y las chispas de tu skin.','Puedes ampliar y alejar las imágenes de las torres.','Música ambiental distinta en cada arena y más efectos de sonido.','Se desactivan el clic derecho y los atajos de inspección (solo es un freno, no una protección real).','Corregido: el botón de las tres rayas ya no inicia la partida y el menú se despliega sin superponerse.','Las torres guardadas se guardan como datos y se redibujan a la resolución necesaria: al ampliarlas no pierden calidad y siempre se ven completas al abrirlas.']}];
+const NOTES=[{v:'1.1',s:'Modo clásico, tutorial interactivo, torres separadas por modo y nuevo nombre: Tower Blast.',t:['Nuevo Modo clásico: sin arenas, eventos ni pociones, con fondo y música relajantes y récords propios.','Botón destacado en el menú para cambiar entre Modo clásico y Modo Arena.','Mis torres separa las torres guardadas por modo: Arena y Clásico.','Tutorial interactivo para jugadores nuevos, con pausas para explicar. Se puede omitir arriba a la derecha y repetir desde el menú.','Se quita el texto de bienvenida de la pantalla inicial: el tutorial lo explica todo.','El juego pasa a llamarse Tower Blast.','Selector de idioma en el menú: español, inglés, catalán y gallego.','Los eventos activos se muestran bajo las monedas para estorbar menos.','Entrada táctil mejorada: mantener pulsado ya no cuenta, solo los toques.','Modo sin conexión: tras abrir el juego una vez con internet, carga sin conexión (versión alojada en GitHub).']},{v:'1.0',s:'Cofres, pociones y skins, mejoras nuevas en la tienda, torres guardadas, menú lateral y más. Toca Ver detalles.',t:['Notas de actualización: cada vez que haya novedades verás este aviso una sola vez.','Tienda: nueva mejora Trébol de la suerte (mejores rarezas al subir de nivel, con un efecto pequeño).','Tienda: cofres Común, Raro, Épico y Legendario con mejoras, pociones y skins. Cuanto mejor el cofre, más opciones de pociones y skins.','Pociones: se activan en partida con un toque, abajo a la izquierda.','Skins exclusivas con efectos animados.','Al derrumbarse: botón para ver la torre completa, guardarla y consultarla en Mis torres.','Menú lateral (tres rayas, arriba a la izquierda) con Mis torres, estas notas y el control de sonido.','El aviso de novedades ahora es un resumen breve con acceso a estos detalles.','Interfaz renovada y aún minimalista: tarjetas con relieve, chips y barra de XP con brillo.','La XP depende de la rapidez: si el bloque pasa más de una vez por la zona de colocación ganas menos XP, salvo que un evento o arena (cambio de dirección, saltos, turbulencia, meteoritos) te haya estorbado dentro de esa zona.','Colores y efectos están unidos en la pestaña Skins.','Las torres guardadas conservan el brillo y las chispas de tu skin.','Puedes ampliar y alejar las imágenes de las torres.','Música ambiental distinta en cada arena y más efectos de sonido.','Se desactivan el clic derecho y los atajos de inspección (solo es un freno, no una protección real).','Corregido: el botón de las tres rayas ya no inicia la partida y el menú se despliega sin superponerse.','Las torres guardadas se guardan como datos y se redibujan a la resolución necesaria: al ampliarlas no pierden calidad y siempre se ven completas al abrirlas.']}];
 let tOv=null;const tn=()=>tOv==null?performance.now()/1000:tOv;
 const SK={
  flame:{n:'Llamas vivas',r:1,s:95,g:'#ff6a00',h:l=>12+Math.sin(tn()*3+l*.7)*16},
@@ -681,7 +728,7 @@ function rollChest(ci){
   const free=Object.keys(SK).filter(k=>!sv.skins.includes(k));
   if(!free.length){const n=Math.round(c.price*.8);sv.coins+=n;return {ic:'\ud83e\ude99',t:'+'+n+' monedas',d:'Ya tienes todas las skins'}}
   const k=free[Math.floor(Math.random()*free.length)];sv.skins.push(k);sv.skin=k;
-  return {ic:'\u2728',t:'Skin: '+SK[k].n,d:'¡Equipada! Míra la en acción',col:RAR[SK[k].r].c};
+  return {ic:'\u2728',t:'Skin: '+SK[k].n,d:'¡Equipada! Mírala en acción',col:RAR[SK[k].r].c};
 }
 function openChest(i){
   const c=CH[i];if(sv.coins<c.price)return;
@@ -741,7 +788,7 @@ if(sv.seen!==VER){const n=NOTES[0];$('nT').textContent='Novedades · v'+n.v;$('n
 const xpMul=()=>run.intf?1:Math.max(.35,1-.25*Math.max(0,(run.passes||1)-1));
 const closeSide=()=>{$('side').classList.remove('on');$('menuBtn').setAttribute('aria-expanded','false')};
 $('menuBtn').addEventListener('click',()=>{const on=$('side').classList.toggle('on');$('menuBtn').setAttribute('aria-expanded',on)});
-$('side').addEventListener('click',e=>{if(e.target.closest('button'))closeSide()});
+$('side').addEventListener('click',e=>{if(e.target.closest('button.go'))closeSide()});
 function showNotesFull(){$('nfL').innerHTML=NOTES.map(n=>`<h3>Versión ${n.v}</h3><ul>${n.t.map(x=>`<li>${x}</li>`).join('')}</ul>`).join('');OV('nf',true)}
 $('notesBtn').addEventListener('click',showNotesFull);
 $('nDet').addEventListener('click',()=>{sv.seen=VER;save();OV('notes',false);showNotesFull()});
@@ -766,7 +813,7 @@ $('zOut').addEventListener('click',()=>setZ(1/1.5));
 $('zClose').addEventListener('click',()=>OV('zm',false));
 
 $('vZoom').addEventListener('click',()=>openZoom(lastTower));
-const sndTxt=()=>{$('sndBtn').textContent='Sonido: '+(sv.mute?'no':'sí')};
+const sndTxt=()=>{$('sndBtn').setAttribute('aria-checked',String(!sv.mute))};
 $('sndBtn').addEventListener('click',()=>{sv.mute=!sv.mute;save();sndTxt()});sndTxt();
 const SC={meadow:[0,2,4,7,9],ice:[0,3,5,7,10],desert:[0,1,4,5,7,8],fire:[0,2,3,6,7],honey:[0,2,4,6,9],space:[0,2,7,9,14],sea:[0,3,7,10,12],casino:[0,4,7,9,12],storm:[0,3,6,7,10],mirage:[0,2,5,7,11],time:[0,1,5,6,10],coaster:[0,4,5,7,9],chaos:[0,2,3,7,8,11],zen:[0,2,4,7,9]};
 const AM={meadow:[196,.6],ice:[262,.85],desert:[147,.65],fire:[110,.4],honey:[175,.75],space:[131,1.1],sea:[165,.9],casino:[220,.32],storm:[98,.5],mirage:[247,.7],time:[185,.55],coaster:[262,.28],chaos:[220,.22],zen:[174.6,1.7]};
@@ -828,6 +875,14 @@ const ICO={
  arenaM:S('M3 20h18M5 20V9l7-5 7 5v11')
 };
 ICO.coin=ICO.goldrain;ICO.up=ICO.hop;
+ICO.meadow=ICO.leaf;
+ICO.tower=S('M7 21V9h10v12M5 9h14M9 9V5h6v4M10 14h4');
+ICO.doc=S('M7 3h8l4 4v14H7zM14 3v5h5M10 13h6M10 17h6');
+ICO.help=`<circle cx='12' cy='12' r='9'/>`+S('M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01');
+ICO.sound=S('M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11');
+ICO.moon=S('M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10z');
+ICO.globe=`<circle cx='12' cy='12' r='9'/>`+S('M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18');
+ICO.chev=S('M6 9l6 6 6-6');
 const EMO={'\ud83e\ude99':'coin','\u2b06\ufe0f':'up','\u2728':'spark','\ud83e\uddf0':'chest'};
 const ic=k=>`<svg class='ic' viewBox='0 0 24 24' aria-hidden='true'>${ICO[EMO[k]||k]||''}</svg>`;
 const DICT={
@@ -866,23 +921,97 @@ const DICT={
 'Torre fantasma':['Ghost tower','Torre fantasma','Torre pantasma'],'Resbalón':['Slip','Relliscada','Esvarón'],'Impuesto':['Tax','Impost','Imposto'],'Saltos':['Jumps','Salts','Saltos'],'Tiempo detenido':['Time stop','Temps aturat','Tempo detido'],'Obra exprés':['Express build','Obra exprés','Obra exprés'],'Cofre':['Chest','Cofre','Cofre'],'Reparación':['Repair','Reparació','Reparación'],
 'Perfecto':['Perfect','Perfecte','Perfecto'],'¡Salvado!':['Saved!','Salvat!','Salvado!'],'¡Se derrumbó!':['It collapsed!','S’ha esfondrat!','Derrubouse!'],'¡Casi! Otra vez':['Almost! Again','Quasi! Una altra vegada','Case! Outra vez'],
 '¡Bienvenido a Tower Blast! Vamos a construir tu primera torre. Te guio paso a paso.':['Welcome to Tower Blast! Let’s build your first tower. I’ll guide you step by step.','Benvingut a Tower Blast! Construirem la teva primera torre. Et guio pas a pas.','Benvido a Tower Blast! Imos construír a túa primeira torre. Guíote paso a paso.'],
-'Este bloque va de lado a lado. Toca la pantalla para soltarlo sobre la torre.':['This block moves side to side. Tap the screen to drop it onto the tower.','Aquest bloc va d’un costat a l’altre. Toca la pantalla per deixar-lo anar sobre la torre.','Este bloque vai dun lado a outro. Toca a pantalla para soltálo sobre a torre.'],
+'Este bloque va de lado a lado. Toca la pantalla para soltarlo sobre la torre.':['This block moves side to side. Tap the screen to drop it onto the tower.','Aquest bloc va d’un costat a l’altre. Toca la pantalla per deixar-lo anar sobre la torre.','Este bloque vai dun lado a outro. Toca a pantalla para soltalo sobre a torre.'],
 'Lo que sobresale se corta y la torre se estrecha. Cuanto más alineado, menos pierdes.':['What sticks out gets cut and the tower narrows. The better aligned, the less you lose.','El que sobresurt es talla i la torre s’estreny. Com més alineat, menys perds.','O que sobresae córtase e a torre estréitase. Canto máis aliñado, menos perdes.'],
-'Ahora busca un PERFECTO: suéltalo casi exacto y no se corta nada. Hay un pequeño margen.':['Now go for a PERFECT: drop it almost exactly and nothing gets cut. There is a small margin.','Ara busca un PERFECTE: deixa’l gairebé exacte i no es talla res. Hi ha un petit marge.','Agora busca un PERFECTO: soléo case exacto e non se corta nada. Hai un pequeno marxe.'],
+'Ahora busca un PERFECTO: suéltalo casi exacto y no se corta nada. Hay un pequeño margen.':['Now go for a PERFECT: drop it almost exactly and nothing gets cut. There is a small margin.','Ara busca un PERFECTE: deixa’l gairebé exacte i no es talla res. Hi ha un petit marge.','Agora busca un PERFECTO: sóltao case exacto e non se corta nada. Hai un pequeno marxe.'],
 'Los perfectos seguidos forman un combo: a partir de tres, el bloque vuelve a crecer.':['Consecutive perfects build a combo: from three on, the block grows back.','Els perfectes seguits formen un combo: a partir de tres, el bloc torna a crèixer.','Os perfectos seguidos forman un combo: a partir de tres, o bloque volve medrar.'],
 'Cada bloque da XP (barra de la derecha). Si tardas varias pasadas en soltarlo, ganas menos.':['Each block gives XP (bar on the right). If you take several passes to drop it, you earn less.','Cada bloc dona XP (barra de la dreta). Si tardes diverses passades a deixar-lo anar, guanyes menys.','Cada bloque dá XP (barra da dereita). Se tardas varias pasadas en soltalo, gañas menos.'],
-'Al llenar la barra subes de nivel y eliges 1 de 3 mejoras. Te regalo XP para que lo veas.':['Filling the bar levels you up and you pick 1 of 3 upgrades. Here is some free XP so you can see it.','En omplir la barra puges de nivell i tries 1 de 3 millores. Et regalo XP perquè ho vegis.','Ao encher a barra subes de nivel e escolles 1 de 3 melloras. Fáchote un agasallo de XP para que o vexas.'],
-'Cada 5 pisos ganas monedas. Gástalas en la Tienda: mejoras, colores, skins y cofres.':['Every 5 floors you earn coins. Spend them in the Shop: upgrades, colors, skins and chests.','Cada 5 pisos guanyes monedes. Gasta-les a la Botiga: millores, colors, skins i cofres.','Cada 5 pisos gañas moedas. Gastáas na Tenda: melloras, cores, skins e cofres.'],
+'Al llenar la barra subes de nivel y eliges 1 de 3 mejoras. Te regalo XP para que lo veas.':['Filling the bar levels you up and you pick 1 of 3 upgrades. Here is some free XP so you can see it.','En omplir la barra puges de nivell i tries 1 de 3 millores. Et regalo XP perquè ho vegis.','Ao encher a barra subes de nivel e escolles 1 de 3 melloras. Agasállote XP para que o vexas.'],
+'Cada 5 pisos ganas monedas. Gástalas en la Tienda: mejoras, colores, skins y cofres.':['Every 5 floors you earn coins. Spend them in the Shop: upgrades, colors, skins and chests.','Cada 5 pisos guanyes monedes. Gasta-les a la Botiga: millores, colors, skins i cofres.','Cada 5 pisos gañas moedas. Gástaas na Tenda: melloras, cores, skins e cofres.'],
 'En el Modo Arena el escenario cambia según subes y, desde el nivel 10, llegan eventos y pociones. En el Modo clásico juegas tranquilo, sin nada de eso. Se cambia en el menú.':['In Arena mode the scenery changes as you climb and, from level 10, events and potions appear. In Classic mode you play relaxed, with none of that. Switch it in the menu.','Al Mode Arena l’escenari canvia segons puges i, des del nivell 10, arriben esdeveniments i pocions. Al Mode clàssic jugues tranquil, sense res d’això. Es canvia al menú.','No Modo Arena o escenario cambia segundo subes e, desde o nivel 10, chegan eventos e poucións. No Modo clásico xogas tranquilo, sen nada diso. Cámbiase no menú.'],
-'¡Listo! Ya conoces lo básico. A por la torre más alta.':['Ready! You know the basics. Go for the tallest tower.','Llest! Ja coneixes el bàsic. A per la torre més alta.','Listo! Xa coñeces o básico. A por a torre máis alta.']
+'¡Listo! Ya conoces lo básico. A por la torre más alta.':['Ready! You know the basics. Go for the tallest tower.','Llest! Ja coneixes el bàsic. A per la torre més alta.','Listo! Xa coñeces o básico. A por a torre máis alta.'],
+'Más margen para acertar de lleno':['More margin to hit perfectly','Més marge per encertar de ple','Máis marxe para acertar de cheo'],
+'+10 de ancho al empezar la torre':['+10 width when the tower starts','+10 d’ample en començar la torre','+10 de ancho ao comezar a torre'],
+'+25 % de monedas ganadas':['+25 % coins earned','+25 % de monedes guanyades','+25 % de moedas gañadas'],
+'Mejores rarezas en las mejoras al subir de nivel':['Better rarities for upgrades when you level up','Millors raureses en les millores en pujar de nivell','Mellores raridades nas melloras ao subir de nivel'],
+'Sin efectos: calienta motores':['No effects: warm up','Sense efectes: escalfa motors','Sen efectos: quenta motores'],
+'La velocidad sube y baja sin parar':['Speed rises and falls non-stop','La velocitat puja i baixa sense parar','A velocidade sobe e baixa sen parar'],
+'El viento acelera o frena según el lado':['Wind speeds you up or slows you down depending on the side','El vent accelera o frena segons el costat','O vento acelera ou frea segundo o lado'],
+'Llueven meteoritos que empujan tu torre':['Meteors rain down and push your tower','Plouen meteorits que empenyen la teva torre','Chove meteoritos que empuxan a túa torre'],
+'La miel frena el centro y lanza los bordes':['Honey slows the center and flings the edges','La mel frena el centre i llança les vores','O mel frea o centro e lanza os bordos'],
+'El bloque parpadea y casi desaparece':['The block flickers and almost vanishes','El bloc parpelleja i gairebé desapareix','O bloque pestanexa e case desaparece'],
+'Las corrientes invierten el bloque sin avisar':['Currents reverse the block without warning','Els corrents inverteixen el bloc sense avisar','As correntes inverten o bloque sen avisar'],
+'Cada rebote cambia la velocidad al azar':['Every bounce changes the speed at random','Cada rebot canvia la velocitat a l’atzar','Cada rebote cambia a velocidade ao chou'],
+'Los relámpagos te ciegan un instante':['Lightning blinds you for an instant','Els llamps t’encegueixen un instant','Os lóstregos cegante un instante'],
+'El bloque que ves no está donde crees':['The block you see isn’t where you think','El bloc que veus no és on creus','O bloque que ves non está onde cres'],
+'El bloque frena en seco y arranca de golpe':['The block stops dead and starts abruptly','El bloc frena en sec i arrenca de cop','O bloque frea en seco e arrinca de golpe'],
+'El mundo se balancea de lado a lado':['The world sways from side to side','El món es balanceja d’un costat a l’altre','O mundo balancéase dun lado a outro'],
+'Hielo y viento a la vez':['Ice and wind at once','Gel i vent alhora','Xeo e vento á vez'],
+'Todo mejorado: te devuelven monedas':['Everything upgraded: you get coins back','Tot millorat: et tornen monedes','Todo mellorado: devólvenche moedas'],
+'Úsala en partida, abajo a la izquierda':['Use it during a run, bottom left','Fes-la servir en partida, a baix a l’esquerra','Úsaa na partida, abaixo á esquerda'],
+'Ya tienes todas las skins':['You already have all the skins','Ja tens totes les skins','Xa tes todas as skins'],
+'¡Equipada! Mírala en acción':['Equipped! See it in action','Equipada! Mira-la en acció','Equipada! Mírala en acción'],
+'No se pudo guardar':['Could not save','No s’ha pogut desar','Non se puido gardar'],
+'Nv':['Lv','Nv','Nv'],
+'Modo oscuro':['Dark mode','Mode fosc','Modo escuro'],
+'Ajustes':['Settings','Ajustos','Axustes'],
+'Sonido':['Sound','So','Son'],
+'Modo clásico, tutorial interactivo, torres separadas por modo y nuevo nombre: Tower Blast.':['Classic mode, interactive tutorial, towers separated by mode and a new name: Tower Blast.','Mode clàssic, tutorial interactiu, torres separades per mode i nou nom: Tower Blast.','Modo clásico, titorial interactivo, torres separadas por modo e novo nome: Tower Blast.'],
+'Nuevo Modo clásico: sin arenas, eventos ni pociones, con fondo y música relajantes y récords propios.':['New Classic mode: no arenas, events or potions, with a relaxing background and music and its own records.','Nou Mode clàssic: sense arenes, esdeveniments ni pocions, amb fons i música relaxants i rècords propis.','Novo Modo clásico: sen arenas, eventos nin poucións, con fondo e música relaxantes e récords propios.'],
+'Botón destacado en el menú para cambiar entre Modo clásico y Modo Arena.':['Highlighted menu button to switch between Classic mode and Arena mode.','Botó destacat al menú per canviar entre Mode clàssic i Mode Arena.','Botón destacado no menú para cambiar entre Modo clásico e Modo Arena.'],
+'Mis torres separa las torres guardadas por modo: Arena y Clásico.':['My towers splits saved towers by mode: Arena and Classic.','Les meves torres separa les torres desades per mode: Arena i Clàssic.','As miñas torres separa as torres gardadas por modo: Arena e Clásico.'],
+'Tutorial interactivo para jugadores nuevos, con pausas para explicar. Se puede omitir arriba a la derecha y repetir desde el menú.':['Interactive tutorial for new players, with pauses to explain. It can be skipped at the top right and repeated from the menu.','Tutorial interactiu per a jugadors nous, amb pauses per explicar. Es pot ometre a dalt a la dreta i repetir des del menú.','Titorial interactivo para xogadores novos, con pausas para explicar. Pódese omitir arriba á dereita e repetir desde o menú.'],
+'Se quita el texto de bienvenida de la pantalla inicial: el tutorial lo explica todo.':['The welcome text is removed from the start screen: the tutorial explains everything.','S’elimina el text de benvinguda de la pantalla inicial: el tutorial ho explica tot.','Quítase o texto de benvida da pantalla inicial: o titorial explícao todo.'],
+'El juego pasa a llamarse Tower Blast.':['The game is now called Tower Blast.','El joc passa a dir-se Tower Blast.','O xogo pasa a chamarse Tower Blast.'],
+'Selector de idioma en el menú: español, inglés, catalán y gallego.':['Language selector in the menu: Spanish, English, Catalan and Galician.','Selector d’idioma al menú: castellà, anglès, català i gallec.','Selector de idioma no menú: español, inglés, catalán e galego.'],
+'Cofres, pociones y skins, mejoras nuevas en la tienda, torres guardadas, menú lateral y más. Toca Ver detalles.':['Chests, potions and skins, new shop upgrades, saved towers, side menu and more. Tap Details.','Cofres, pocions i skins, noves millores a la botiga, torres desades, menú lateral i més. Toca Detalls.','Cofres, poucións e skins, novas melloras na tenda, torres gardadas, menú lateral e máis. Toca Detalles.'],
+'Notas de actualización: cada vez que haya novedades verás este aviso una sola vez.':['Patch notes: whenever there is news you will see this notice only once.','Notes d’actualització: cada cop que hi hagi novetats veuràs aquest avís només una vegada.','Notas de actualización: cada vez que haxa novidades verás este aviso só unha vez.'],
+'Tienda: nueva mejora Trébol de la suerte (mejores rarezas al subir de nivel, con un efecto pequeño).':['Shop: new upgrade Lucky clover (better rarities when leveling up, with a small effect).','Botiga: nova millora Trèvol de la sort (millors raureses en pujar de nivell, amb un efecte petit).','Tenda: nova mellora Trevo da sorte (mellores raridades ao subir de nivel, cun efecto pequeno).'],
+'Tienda: cofres Común, Raro, Épico y Legendario con mejoras, pociones y skins. Cuanto mejor el cofre, más opciones de pociones y skins.':['Shop: Common, Rare, Epic and Legendary chests with upgrades, potions and skins. The better the chest, the better the chances of potions and skins.','Botiga: cofres Comú, Rar, Èpic i Llegendari amb millores, pocions i skins. Com millor el cofre, més opcions de pocions i skins.','Tenda: cofres Común, Raro, Épico e Lendario con melloras, poucións e skins. Canto mellor o cofre, máis opcións de poucións e skins.'],
+'Pociones: se activan en partida con un toque, abajo a la izquierda.':['Potions: activated during a run with one tap, bottom left.','Pocions: s’activen en partida amb un toc, a baix a l’esquerra.','Poucións: actívanse na partida cun toque, abaixo á esquerda.'],
+'Skins exclusivas con efectos animados.':['Exclusive skins with animated effects.','Skins exclusives amb efectes animats.','Skins exclusivas con efectos animados.'],
+'Al derrumbarse: botón para ver la torre completa, guardarla y consultarla en Mis torres.':['On collapse: button to view the full tower, save it and check it in My towers.','En esfondrar-se: botó per veure la torre sencera, desar-la i consultar-la a Les meves torres.','Ao derrubarse: botón para ver a torre completa, gardala e consultala en As miñas torres.'],
+'Menú lateral (tres rayas, arriba a la izquierda) con Mis torres, estas notas y el control de sonido.':['Side menu (three lines, top left) with My towers, these notes and the sound control.','Menú lateral (tres ratlles, a dalt a l’esquerra) amb Les meves torres, aquestes notes i el control de so.','Menú lateral (tres raias, arriba á esquerda) con As miñas torres, estas notas e o control de son.'],
+'El aviso de novedades ahora es un resumen breve con acceso a estos detalles.':['The news notice is now a short summary with access to these details.','L’avís de novetats ara és un resum breu amb accés a aquests detalls.','O aviso de novidades agora é un resumo breve con acceso a estes detalles.'],
+'Interfaz renovada y aún minimalista: tarjetas con relieve, chips y barra de XP con brillo.':['Renewed yet still minimalist interface: cards with depth, chips and a glowing XP bar.','Interfície renovada i encara minimalista: targetes amb relleu, xips i barra d’XP amb brillantor.','Interface renovada e aínda minimalista: tarxetas con relevo, chips e barra de XP con brillo.'],
+'La XP depende de la rapidez: si el bloque pasa más de una vez por la zona de colocación ganas menos XP, salvo que un evento o arena (cambio de dirección, saltos, turbulencia, meteoritos) te haya estorbado dentro de esa zona.':['XP depends on speed: if the block passes the placement zone more than once you earn less XP, unless an event or arena (direction change, jumps, turbulence, meteors) got in your way inside that zone.','L’XP depèn de la rapidesa: si el bloc passa més d’una vegada per la zona de col·locació guanyes menys XP, tret que un esdeveniment o arena (canvi de direcció, salts, turbulència, meteorits) t’hagi destorbat dins d’aquesta zona.','A XP depende da rapidez: se o bloque pasa máis dunha vez pola zona de colocación gañas menos XP, salvo que un evento ou arena (cambio de dirección, saltos, turbulencia, meteoritos) che estorbase dentro desa zona.'],
+'Colores y efectos están unidos en la pestaña Skins.':['Colors and effects are now together in the Skins tab.','Colors i efectes estan units a la pestanya Skins.','Cores e efectos están unidos na pestana Skins.'],
+'Las torres guardadas conservan el brillo y las chispas de tu skin.':['Saved towers keep the glow and sparks of your skin.','Les torres desades conserven la brillantor i les espurnes de la teva skin.','As torres gardadas conservan o brillo e as chispas da túa skin.'],
+'Puedes ampliar y alejar las imágenes de las torres.':['You can zoom in and out of the tower images.','Pots ampliar i allunyar les imatges de les torres.','Podes ampliar e afastar as imaxes das torres.'],
+'Música ambiental distinta en cada arena y más efectos de sonido.':['Different ambient music in each arena and more sound effects.','Música ambiental diferent a cada arena i més efectes de so.','Música ambiental distinta en cada arena e máis efectos de son.'],
+'Se desactivan el clic derecho y los atajos de inspección (solo es un freno, no una protección real).':['Right-click and inspection shortcuts are disabled (just a deterrent, not real protection).','Es desactiven el clic dret i les dreceres d’inspecció (només és un fre, no una protecció real).','Desactívanse o clic dereito e os atallos de inspección (só é un freo, non unha protección real).'],
+'Corregido: el botón de las tres rayas ya no inicia la partida y el menú se despliega sin superponerse.':['Fixed: the three-line button no longer starts the game and the menu opens without overlapping.','Corregit: el botó de les tres ratlles ja no inicia la partida i el menú es desplega sense superposar-se.','Corrixido: o botón das tres raias xa non inicia a partida e o menú desprégase sen superporse.'],
+'Las torres guardadas se guardan como datos y se redibujan a la resolución necesaria: al ampliarlas no pierden calidad y siempre se ven completas al abrirlas.':['Saved towers are stored as data and redrawn at the needed resolution: zooming in keeps full quality and they always open fully visible.','Les torres desades es guarden com a dades i es redibuixen a la resolució necessària: en ampliar-les no perden qualitat i sempre es veuen senceres en obrir-les.','As torres gardadas gárdanse como datos e redebúxanse na resolución necesaria: ao ampliar non perden calidade e sempre se ven completas ao abrilas.'],
+'Los eventos activos se muestran bajo las monedas para estorbar menos.':['Active events are shown under the coins so they get in the way less.','Els esdeveniments actius es mostren sota les monedes per destorbar menys.','Os eventos activos amósanse baixo as moedas para estorbar menos.'],
+'Entrada táctil mejorada: mantener pulsado ya no cuenta, solo los toques.':['Improved touch input: holding no longer counts, only taps.','Entrada tàctil millorada: mantenir premut ja no compta, només els tocs.','Entrada táctil mellorada: manter premido xa non conta, só os toques.'],
+'Modo sin conexión: tras abrir el juego una vez con internet, carga sin conexión (versión alojada en GitHub).':['Offline mode: after opening the game once with internet, it loads without a connection (GitHub-hosted version).','Mode sense connexió: després d’obrir el joc una vegada amb internet, carrega sense connexió (versió allotjada a GitHub).','Modo sen conexión: despois de abrir o xogo unha vez con internet, carga sen conexión (versión aloxada en GitHub).']
 };
 const LG=['es','en','ca','gl'],LN={es:'Español',en:'English',ca:'Català',gl:'Galego'};
 let lang=LG.includes(sv.lang)?sv.lang:'es',RX=null,rq=0;
+const PAT=[
+[/^El bloque va un (\d+) % más despacio$/,['The block moves $1 % slower','El bloc va un $1 % més lent','O bloque vai un $1 % máis lento']],
+[/^La velocidad sube un (\d+) % más despacio$/,['Speed rises $1 % slower','La velocitat puja un $1 % més lentament','A velocidade sobe un $1 % máis amodo']],
+[/^\+([\d.]+) px de margen para el perfecto$/,['+$1 px margin for the perfect','+$1 px de marge per al perfecte','+$1 px de marxe para o perfecto']],
+[/^Cada perfecto ensancha el bloque \+(\d+) px$/,['Each perfect widens the block by +$1 px','Cada perfecte eixampla el bloc +$1 px','Cada perfecto ensancha o bloque +$1 px']],
+[/^Tu torre gana \+(\d+) px de ancho ahora$/,['Your tower gains +$1 px of width now','La teva torre guanya +$1 px d’ample ara','A túa torre gaña +$1 px de ancho agora']],
+[/^(\d+) % de poner 2 pisos de una vez$/,['$1 % chance to place 2 floors at once','$1 % de posar 2 pisos de cop','$1 % de poñer 2 pisos dunha vez']],
+[/^Sobrevives a 1 fallo total$/,['You survive 1 total miss','Sobrevius a 1 error total','Sobrevives a 1 fallo total']],
+[/^Sobrevives a (\d+) fallos totales$/,['You survive $1 total misses','Sobrevius a $1 errors totals','Sobrevives a $1 fallos totais']],
+[/^Pierdes un (\d+) % menos de lo que sobresale$/,['You lose $1 % less of what sticks out','Perds un $1 % menys del que sobresurt','Perdes un $1 % menos do que sobresae']],
+[/^\+(\d+) % de monedas esta partida$/,['+$1 % coins this run','+$1 % de monedes aquesta partida','+$1 % de moedas esta partida']],
+[/^Recibes (\d+) monedas al instante$/,['You instantly get $1 coins','Reps $1 monedes a l’instant','Recibes $1 moedas ao instante']],
+[/^\+(\d+) monedas extra cada 5 pisos$/,['+$1 extra coins every 5 floors','+$1 monedes extra cada 5 pisos','+$1 moedas extra cada 5 pisos']],
+[/^\+(\d+) monedas por cada perfecto$/,['+$1 coins per perfect','+$1 monedes per cada perfecte','+$1 moedas por cada perfecto']],
+[/^\+(\d+) XP por cada perfecto$/,['+$1 XP per perfect','+$1 XP per cada perfecte','+$1 XP por cada perfecto']],
+[/^\+(\d+) % de XP$/,['+$1 % XP','+$1 % d’XP','+$1 % de XP']],
+[/^Guías de alineación \((\d+) % visibles\)$/,['Alignment guides ($1 % visible)','Guies d’alineació ($1 % visibles)','Guías de aliñamento ($1 % visibles)']]
+];
 function trS(s){
   if(lang==='es')return s;
-  if(!RX)RX=new RegExp('(?<![A-Za-zÀ-ÿ0-9])('+Object.keys(DICT).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.?]/g,m=>'['+m+']')).join('|')+')(?![A-Za-zÀ-ÿ])','g');
   const i=LG.indexOf(lang)-1;
-  return s.replace(RX,m=>DICT[m][i]||m).replace(/¡/g,'');
+  for(const [r,t] of PAT)if(r.test(s))return s.replace(r,t[i]);
+  if(!RX)RX=new RegExp('(^|[^A-Za-zÀ-ÿ0-9])('+Object.keys(DICT).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![A-Za-zÀ-ÿ])','g');
+  return s.replace(RX,(m,p,k)=>p+(DICT[k][i]||k)).replace(/¡/g,'');
 }
 const mo=new MutationObserver(()=>{if(lang!=='es'&&!rq)rq=requestAnimationFrame(()=>{rq=0;trAll()})});
 function trAll(){
@@ -897,8 +1026,14 @@ function trAll(){
   mo.takeRecords();
 }
 mo.observe(document.body,{childList:true,characterData:true,subtree:true});
-const langTxt=()=>{$('langBtn').textContent='Idioma: '+LN[lang]};
-$('langBtn').addEventListener('click',()=>{lang=LG[(LG.indexOf(lang)+1)%4];sv.lang=lang;save();document.documentElement.lang=lang;langTxt();trAll()});
+const langTxt=()=>{$('langCur').textContent=LN[lang];document.querySelectorAll('#langList .lo').forEach(b=>b.setAttribute('aria-current',String(b.dataset.l===lang)))};
+$('langList').innerHTML=LG.map(l=>`<button type='button' class='lo' data-l='${l}'>${LN[l]}</button>`).join('');
+$('langBtn').addEventListener('click',()=>{const on=$('langList').classList.toggle('on');$('langBtn').setAttribute('aria-expanded',String(on))});
+$('langList').addEventListener('click',e=>{const b=e.target.closest('.lo');if(!b)return;lang=b.dataset.l;sv.lang=lang;save();document.documentElement.lang=lang;langTxt();trAll();$('langList').classList.remove('on');$('langBtn').setAttribute('aria-expanded','false')});
+const sysDark=()=>{try{return matchMedia('(prefers-color-scheme: dark)').matches}catch(e){return false}};
+let theme=sv.theme||(sysDark()?'dark':'light');
+function applyTheme(){document.documentElement.dataset.theme=theme;$('darkBtn').setAttribute('aria-checked',String(theme==='dark'))}
+$('darkBtn').addEventListener('click',()=>{theme=theme==='dark'?'light':'dark';sv.theme=theme;save();applyTheme()});
 const TUT=[
  {t:'¡Bienvenido a Tower Blast! Vamos a construir tu primera torre. Te guio paso a paso.',k:'btn'},
  {t:'Este bloque va de lado a lado. Toca la pantalla para soltarlo sobre la torre.',k:'drop'},
@@ -907,7 +1042,7 @@ const TUT=[
  {t:'Los perfectos seguidos forman un combo: a partir de tres, el bloque vuelve a crecer.',k:'btn'},
  {t:'Cada bloque da XP (barra de la derecha). Si tardas varias pasadas en soltarlo, ganas menos.',k:'btn',h:'xp'},
  {t:'Al llenar la barra subes de nivel y eliges 1 de 3 mejoras. Te regalo XP para que lo veas.',k:'xp',h:'xp',b:'Subir de nivel'},
- {t:'Cada 5 pisos ganas monedas. Gastálas en la Tienda: mejoras, colores, skins y cofres.',k:'btn',h:'coins'},
+ {t:'Cada 5 pisos ganas monedas. Gástalas en la Tienda: mejoras, colores, skins y cofres.',k:'btn',h:'coins'},
  {t:'En el Modo Arena el escenario cambia según subes y, desde el nivel 10, llegan eventos y pociones. En el Modo clásico juegas tranquilo, sin nada de eso. Se cambia en el menú.',k:'btn'},
  {t:'¡Listo! Ya conoces lo básico. A por la torre más alta.',k:'btn',b:'Empezar'}
 ];
@@ -963,16 +1098,14 @@ function renderGalSecs(a){
 }
 try{mode=sv.mode==='classic'?'classic':'arena';best=+localStorage.getItem(mode==='classic'?'torre-record-c':'torre-record')||0}catch(e){}
 $('mt').textContent='';$('mp').textContent='';
+document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=ic(e.dataset.ic));applyTheme();
 modeTxt();resize();reset();requestAnimationFrame(frame);
 langTxt();document.documentElement.lang=lang;if(lang!=='es')trAll();
 if(first)startTut();
-  
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js")
-      .catch(error => console.error("Error offline:", error));
-  });
-}
+</script>
+<script>
+/* Modo sin conexion: service-worker.js debe estar junto a index.html (solo funciona en http/https). */
+try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){window.addEventListener('load',function(){navigator.serviceWorker.register('./service-worker.js').then(function(r){r.update()}).catch(function(){})})}}catch(e){}
 </script>
 </body>
 </html>
